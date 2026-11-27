@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>BlastMapGPS</title>
+<title>BlastMapGPS · Rutas v2026.11.25.2</title>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css">
@@ -364,8 +364,8 @@ td,th{border-bottom:1px solid #334155;padding:5px;text-align:left}
  display:inline-block;padding:3px 6px;border-radius:999px;font-size:9px;font-weight:800
 }
 .user-role-badge{background:#1e3a8a;color:#dbeafe}
-.user-role-badge.superadmin{background:#713f12;color:#fef3c7;border:1px solid #f59e0b}
-#sessionRole.superadmin{background:#92400e;color:#fef3c7}
+.user-role-badge.superadmin{background:#1e3a8a;color:#dbeafe}
+#sessionRole.superadmin{background:#1d4ed8;color:#f8fafc}
 .user-role-badge.user{background:#334155;color:#e2e8f0}
 .user-status-badge.pending{background:#854d0e;color:#fef3c7}
 .user-status-badge.active{background:#166534;color:#dcfce7}
@@ -488,15 +488,15 @@ body.blast-role-user #smartInfo{display:none!important}
 
 /* Vista simplificada exclusivamente para el perfil Usuario. */
 body.blast-role-user #cloudOperationSection > .section-body > :not(.tajos-subsection){display:none!important}
-body.blast-role-user #cloudOperationSection > .section-body > .tajos-subsection:not(:has(#cloudOperationsList)){display:none!important}
+body.blast-role-user #cloudOperationSection > .section-body > .tajos-subsection:not(#shotSummary):not(:has(#cloudOperationsList)){display:none!important}
 body.blast-role-user #cloudOperationSection > .section-body > .tajos-subsection:has(#cloudOperationsList){border:0;background:transparent;padding:0;margin:0}
-body.blast-role-user #cloudOperationSection > .section-body > .tajos-subsection:has(#cloudOperationsList) > summary{display:none}
+body.blast-role-user #cloudOperationSection > .section-body > .tajos-subsection:has(#cloudOperationsList) > summary{display:flex}
 /* Tajos: desplegables compactos con flecha y controles originales. */
 .tajos-subsection{margin-top:9px}
 .tajos-subsection>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none}
 .tajos-subsection>summary::-webkit-details-marker{display:none}
 .tajos-subsection .subsection-chevron{font-size:17px;color:#93c5fd;transition:transform .2s}
-.tajos-subsection[open] .subsection-chevron{transform:rotate(180deg)}
+.tajos-subsection[open] > summary > .subsection-chevron{transform:rotate(180deg)}
 .tajos-subsection>.cloud-operations-list{margin-top:9px}
 
 /* Resumen de secuencias integrado en cada tajo; sin modificar controles ni geometrías. */
@@ -553,6 +553,101 @@ body.blast-role-user #cloudOperationSection > .section-body > .tajos-subsection:
 .local-sketch-message{font-size:11px;color:#a5f3fc;line-height:1.5;margin-top:7px}
 .saved-point-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
 </style>
+<style id="localFourFixes">
+#sequenceQuickControl{display:none!important}
+#mapTools{display:flex!important;flex-wrap:wrap;max-width:calc(100% - 24px);z-index:1400;bottom:18px;pointer-events:none}#mapTools>*{pointer-events:auto}#mapTools button{white-space:nowrap}
+#ganttLocalCard>summary{display:flex;align-items:center;justify-content:space-between;list-style:none}#ganttLocalCard>summary::-webkit-details-marker{display:none}#ganttLocalCard>summary::after{content:"⌄";color:#93c5fd;font-size:19px}#ganttLocalCard[open]>summary::after{transform:rotate(180deg)}
+@media(max-width:900px){#mapTools{position:sticky;bottom:8px;margin:-85px 8px 0;max-width:calc(100% - 16px);width:max-content}#mapTools button{font-size:11px;padding:7px}}
+</style><style id="accessStatsStyle">
+#accessStatsSection{display:none}#accessStatsSection.admin-visible{display:block}
+#accessStatsSection .access-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:9px 0}
+#accessStatsSection .access-table{max-height:340px;overflow:auto;overflow-wrap:anywhere}
+#accessStatsSection th{position:sticky;top:0;background:#1e293b}
+
+/* Renovación visual: superficies y controles, sin modificar colores de mapas ni alertas. */
+:root{--navy:#102b40;--panel:#102638;--panel2:#19394b;--line:#36586a;--muted:#b0c5d1;--blue:#245bc7;--purple:#6943b5}
+header{background:linear-gradient(110deg,#102638,#16465b 65%,#233b67);border-bottom-color:#22c55e}
+.sidebar-quickbar{background:#102c40;border-color:#36586a}
+.sidebar-section{background:linear-gradient(145deg,#1b3b50,#142c40);border-color:#36586a}
+.section-icon{background:#194b60;border-color:#39768a}.section-title{color:#f0f9ff}.section-chevron{color:#78d7e4}.section-head:hover{background:#ffffff0c}
+aside button:not(.section-head):not(.green):not(.red):not(.yellow):not(.orange):not(.purple):not(.blue){background:#31536a}
+aside button.blue,#accessRefresh{background:linear-gradient(110deg,#245bc7,#166b9b);border-color:#4787d0}
+aside button.purple{background:#6943b5;border-color:#9471d3}
+#mapTools button{background:#163b50;border-color:#56879a}
+.auth-shell{background:#132d40;border-color:#386477}#authGate{background:linear-gradient(135deg,#0b2234,#17495d,#253c68)}
+#accessDialog{width:min(1100px,95vw);max-height:92dvh;padding:0;border:1px solid #497487;border-radius:18px;background:#102638;color:#f8fafc;box-shadow:0 24px 90px #0009;overflow:auto}
+#accessDialog::backdrop{background:#071522bb;backdrop-filter:blur(3px)}
+.access-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 24px;background:linear-gradient(110deg,#194b60,#263e70);position:sticky;top:0;z-index:3}.access-heading h2{margin:5px 0 0;font-size:24px}.access-kicker{font-size:10px;letter-spacing:2px;color:#a5e7ef}.access-heading button{width:auto;margin:0;background:#294e65}.access-content{padding:20px 24px}.access-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.access-grid .user-count-box{padding:16px 8px;background:#19394b;border-color:#36586a;font-size:12px}.access-grid b{font-size:28px;color:#a5e7ef}.access-filters{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin:12px 0}.access-table{max-height:48vh;overflow:auto;border:1px solid #36586a;border-radius:10px;margin:10px 0}.access-table table{font-size:13px}.access-table th{position:sticky;top:0;background:#21465b;z-index:1}.access-table td,.access-table th{padding:12px;border-color:#36586a}.access-table tbody tr:nth-child(even){background:#19394b}.access-table td:nth-child(3){font-weight:800;color:#a5e7ef}.access-table td:first-child{width:75px;color:#b0c5d1}#accessDialog .small{color:#b0c5d1}#accessRefresh{margin:10px 0}#accessDialog input,#accessDialog select{background:#102c40}#accessOpen .section-icon{background:#22596c}
+@media(max-width:600px){.access-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.access-heading,.access-content{padding:12px}.access-heading h2{font-size:18px}.access-filters{grid-template-columns:1fr}.access-table td,.access-table th{padding:8px;font-size:11px}.access-table{max-height:40vh}}
+</style>
+<style id="corporateMiningTheme">
+:root{--navy:#102c49;--panel:#101c2b;--panel2:#253e56;--line:#45617a;--muted:#c0d0df;--blue:#245bc7}
+header{background:linear-gradient(110deg,#102c49,#173c60);border-bottom:5px solid #ffcf00;box-shadow:inset -80px -5px #d71920}
+header h1,.auth-logo h1{color:#ffcf00;letter-spacing:.7px}
+.sidebar-quickbar{background:#102c49;border-color:#45617a}
+.sidebar-section{background:#182b40;border-color:#45617a;box-shadow:0 3px 10px #0003}
+.sidebar-section>.section-head,#accessOpen{background:linear-gradient(110deg,#253e56,#304b66);color:white}
+.section-title{color:#fff}.section-summary{color:#d0deea}.section-icon,#accessOpen .section-icon{background:#172d44;border-color:#61778c;color:#ffcf00}
+.section-chevron,.sidebar-section.is-open .section-chevron{color:#ffcf00}
+#cloudOperationSection>.section-head{background:linear-gradient(110deg,#a41420,#c21e2c)}
+#cloudOperationSection>.section-head .section-icon{background:#86131d;border-color:#e16b70}
+#cloudOperationSection>.section-head .section-chevron{color:white}
+#ganttLocalCard{background:#182b40;border-color:#45617a;padding:0}
+#ganttLocalCard>summary{background:linear-gradient(110deg,#253e56,#304b66);padding:17px 13px;color:white;border-left:4px solid #ffcf00}
+#ganttLocalCard>summary::after{color:#ffcf00}
+.flat-coords-tool,.nested-tools{background:#14283c;border-color:#45617a}
+.flat-coords-tool>summary,.nested-tools>summary{color:#fff;background:#304b66;border-radius:7px;padding:12px 9px}
+.nested-tools>summary{margin:0 -9px}
+#cloudOperationSection .tajos-subsection:has(#cloudOperationsList)>summary{background:#ffcf00;color:#172333}
+#cloudOperationSection .tajos-subsection:has(#cloudOperationsList)>summary .subsection-chevron{color:#172333}
+#shotSummary>summary,#cloudOperationSection .tajos-subsection:has(#areaName)>summary{background:#b91c26;color:white}
+#shotSummary>summary .subsection-chevron,#cloudOperationSection .tajos-subsection:has(#areaName)>summary .subsection-chevron{color:white}
+#shotSummary .nested-tools>summary{background:#8d2029;color:white}
+.cloud-operation-card,.admin-user-card,.saved-point-item,.local-sketch-item,.geofence-point{background:#14283c;border-color:#45617a}
+.cloud-operation-card>summary{background:#253e56}.cloud-tajo-chevron{color:#ffcf00!important}
+aside input:not([type=checkbox]),aside select,aside textarea{background:#102438;border-color:#526c85;color:#fff}
+aside button:not(.section-head):not(.green):not(.red):not(.yellow):not(.orange):not(.purple):not(.blue):not(.gps-unified-toggle){background:#304b66;border-color:#58738d}
+#collapseSecondaryBtn{background:#ffcf00!important;color:#172333;border-color:#ffcf00}
+#mapTools button{background:#253e56;border-color:#657e95}
+#mapTools button:focus-visible,aside button:focus-visible,summary:focus-visible{outline:2px solid #ffcf00;outline-offset:-2px}
+#authGate{background:linear-gradient(135deg,#101c2b,#102c49,#304b66)}
+.auth-shell{background:#182b40;border-color:#526c85;border-top:5px solid #ffcf00}
+.auth-tabs button.active{background:#ffcf00;color:#172333}.auth-primary{background:#ffcf00!important;color:#172333}
+#accessDialog{background:#101c2b;border-color:#526c85}.access-heading{background:#102c49;border-bottom:4px solid #ffcf00}.access-kicker{color:#ffcf00}.access-grid .user-count-box{background:#253e56;border-color:#526c85}.access-grid b{color:#ffcf00}.access-table th{background:#304b66}.access-table tbody tr:nth-child(even){background:#253e56}.access-table td:nth-child(3){color:#ffcf00}
+#accessRefresh{background:#ffcf00;color:#172333;border-color:#ffcf00}
+#ganttDialog>div:first-child h2{color:#ffcf00}
+#shotWeekDialog>h2{color:#a41420}
+.app-footer{background:#182b40;border-color:#45617a}.footer-brand{color:#ffcf00}
+</style>
+
+<style id="miningRefinement">
+/* Navigation only: operational status colors remain untouched. */
+aside .sidebar-section,aside #ganttLocalCard{border-radius:9px;border-color:#3b5268;box-shadow:none}
+aside .sidebar-section>.section-head,aside #accessOpen,aside #ganttLocalCard>summary,aside #cloudOperationSection>.section-head{background:#263d53;color:#f5f7fa;border-left:3px solid #ffcf00;border-radius:0;min-height:54px;padding:10px 12px;text-align:left}
+aside #cloudOperationSection>.section-head{border-left-color:#d94a50}
+aside #cloudOperationSection>.section-head .section-icon,aside .section-icon,aside #accessOpen .section-icon{background:#1c3043;border-color:#496075;color:#f5f7fa}
+aside .section-title,aside #ganttLocalCard>summary{font-size:14px;font-weight:700;line-height:1.35}
+aside .section-title,aside .section-summary{display:block}
+aside .section-summary{font-size:11px;font-weight:400;color:#bdccda}
+aside .section-chevron,aside .sidebar-section.is-open .section-chevron,aside #cloudOperationSection>.section-head .section-chevron,aside #ganttLocalCard>summary::after{color:#ffcf00;font-size:17px}
+aside .flat-coords-tool:not(#ganttLocalCard),aside .nested-tools{border-radius:8px;border-color:#3b5268;background:#192d40;margin-top:8px}
+aside .flat-coords-tool:not(#ganttLocalCard)>summary,aside .nested-tools>summary,aside #cloudOperationSection .tajos-subsection:has(#cloudOperationsList)>summary,aside #shotSummary>summary,aside #cloudOperationSection .tajos-subsection:has(#areaName)>summary,aside #shotSummary .nested-tools>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;background:#24394d;color:#f0f4f8;border-left:2px solid #c6a82d;border-radius:7px;padding:10px 11px;min-height:43px;font-size:13px;font-weight:600;line-height:1.35;cursor:pointer}
+aside #shotSummary>summary,aside #cloudOperationSection .tajos-subsection:has(#areaName)>summary{border-left-color:#d94a50}
+aside .flat-coords-tool>summary::-webkit-details-marker,aside .nested-tools>summary::-webkit-details-marker{display:none}
+aside .flat-coords-tool:not(#ganttLocalCard)>summary::after,aside .nested-tools:not(.tajos-subsection)>summary::after{content:'⌄';color:#c6a82d;font-size:17px;flex:none;margin-left:auto}
+aside .flat-coords-tool:not(#ganttLocalCard)[open]>summary::after,aside .nested-tools:not(.tajos-subsection)[open]>summary::after{transform:rotate(180deg)}
+aside #cloudOperationSection .tajos-subsection>summary .subsection-chevron,aside #cloudOperationSection .tajos-subsection:has(#cloudOperationsList)>summary .subsection-chevron,aside #shotSummary>summary .subsection-chevron,aside #cloudOperationSection .tajos-subsection:has(#areaName)>summary .subsection-chevron{color:#c6a82d;font-size:17px}
+aside .sidebar-section>.section-head:hover,aside #cloudOperationSection>.section-head:hover,aside #ganttLocalCard>summary:hover{background:#30495f}
+aside .flat-coords-tool:not(#ganttLocalCard)>summary:hover,aside .nested-tools>summary:hover{filter:brightness(1.12)}
+aside #collapseSecondaryBtn{background:#263d53!important;color:#ffcf00;border-color:#9c852d}
+aside .cloud-operation-card>summary{background:#22374b;border-left:2px solid #62798d}
+</style>
+<style id="mobileHeaderAndGanttFix">
+header{box-shadow:none;border-bottom:4px solid #ffcf00;position:relative}header::after{content:"";position:absolute;bottom:0;right:0;width:18%;height:2px;background:#d71920;pointer-events:none}
+header>div:last-child{min-width:0}#clock{white-space:nowrap;font-size:12px}
+#ganttMessage{margin:6px 0;overflow-wrap:anywhere;color:#e2e8f0;min-height:1em}.gs-table button[data-i]{touch-action:manipulation;cursor:pointer}
+@media(max-width:900px){header{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:9px 12px 10px}header h1{font-size:19px}header>div:last-child{display:flex!important;flex-wrap:wrap;justify-content:space-between;gap:5px!important}#sessionBar{max-width:100%;flex-wrap:wrap;justify-content:flex-start;padding:3px 5px;gap:5px;font-size:10px}#sessionName{overflow-wrap:anywhere}#sessionRole{font-size:10px}#clock{font-size:10px;white-space:nowrap}#logoutBtn{padding:3px 6px!important}}
+</style>
 </head>
 
 <body>
@@ -572,7 +667,7 @@ body.blast-role-user #cloudOperationSection > .section-body > .tajos-subsection:
 <div id="blockedPanel" class="auth-status hidden"><div class="status-icon">⛔</div><h2>Acceso bloqueado</h2><p>Esta cuenta no tiene acceso operativo en este momento. Contacta al Administrador de BlastMapGPS.</p><div id="blockedEmail" class="auth-user-email"></div><button id="blockedLogoutBtn" class="auth-secondary" type="button">Cerrar sesión</button></div></div></div>
 
 <header>
- <div><h1>BLASTMAPGPS</h1><small>GeoPDF inteligente · ubicación · áreas cargadas · alertas</small></div>
+ <div><h1>BLASTMAPGPS</h1></div>
  <div style="display:flex;align-items:center;gap:10px"><div id="sessionBar"><span id="sessionName">—</span><span id="sessionRole">—</span><button id="logoutBtn" type="button">Salir</button></div><div id="clock"></div></div>
 </header>
 
@@ -588,6 +683,7 @@ body.blast-role-user #cloudOperationSection > .section-body > .tajos-subsection:
   </select>
   <button id="collapseSecondaryBtn" title="Cerrar todas las secciones">☰ Compactar</button>
  </div>
+
 
 <div class="card sidebar-section is-collapsed" data-section="1">
   <button class="section-head" type="button" data-toggle="section" aria-expanded="false">
@@ -851,6 +947,20 @@ body.blast-role-user #cloudOperationSection > .section-body > .tajos-subsection:
      <div id="localSketchList" class="local-sketch-list"><div class="small">No hay dibujos locales guardados.</div></div>
     </div>
    </details>
+
+
+   <details id="gpsRoutesTool" class="flat-coords-tool">
+    <summary>🛣️ Rutas GPS · Registro local</summary>
+    <div class="flat-coords-body">
+      <label for="routeName">Nombre de la ruta</label><input id="routeName" maxlength="100" placeholder="Ej. Ruta evacuación acceso norte">
+      <div class="geofence-actions"><button id="routeStart" class="green" type="button">▶ Iniciar ruta</button><button id="routePause" type="button" disabled>⏸ Pausar</button><button id="routeFinish" class="blue" type="button" disabled>■ Finalizar</button></div>
+      <button id="routeSimStart" class="yellow" type="button">Dibujar ruta sobre el plano</button><button id="routeUndo" type="button" class="hidden" disabled>↶ Deshacer último punto</button><div id="routeStatus" class="small" role="status" aria-live="polite">Sin grabación activa.</div>
+      <div class="small">Marca las casillas de las rutas que deseas exportar.</div><div id="routeList" class="saved-points-list"></div>
+      <label for="routePdfMode">Vista del PDF</label><select id="routePdfMode"><option value="full">Plano completo del tajo</option><option value="fit">Plano ajustado a las rutas seleccionadas</option></select>
+      <div class="geofence-actions"><button id="routePdfDownload" class="purple" type="button">⬇️ Descargar PDF</button><button id="routePdfShare" class="blue" type="button">📤 Compartir PDF</button></div>
+    </div>
+   </details>
+
    <details id="geofencesTool" class="flat-coords-tool">
     <summary>📍 Geocercas</summary>
     <div class="flat-coords-body">
@@ -964,12 +1074,20 @@ body.blast-role-user #cloudOperationSection > .section-body > .tajos-subsection:
   </div>
  </div>
 
+<details class="card flat-coords-tool" id="ganttLocalCard"><summary>📊 GANTT</summary><div class="flat-coords-body"><button class="green" id="ganttOpen" type="button">📂 Cargar PDF GANTT</button><div id="ganttCatalog" class="cloud-operations-list"></div><div id="ganttCatalogMessage" class="small"></div></div></details>
+ <div id="accessStatsSection" class="card sidebar-section is-collapsed" data-section="13"><button id="accessOpen" class="section-head" type="button" aria-haspopup="dialog"><span class="section-title-wrap"><span class="section-icon">📊</span><span class="section-title-box"><span class="section-title">6. Estadísticas de acceso</span></span></span><span class="section-chevron">↗</span></button></div>
  <div class="card app-footer" id="brandFooter">
   <div class="footer-brand">A product by Datappia</div>
   <div class="footer-copy">© 2026</div>
  </div>
 
 </aside>
+<dialog id="accessDialog" aria-labelledby="accessTitle"><div class="access-heading"><div><div class="access-kicker">BLASTMAPGPS / ANALÍTICA</div><h2 id="accessTitle">Estadísticas de acceso</h2></div><button id="accessClose" type="button">✕ Cerrar</button></div><div class="access-content"><div class="access-grid">
+ <div class="user-count-box"><b id="accessRegistered">—</b>Usuarios registrados</div><div class="user-count-box"><b id="accessEnabled">—</b>Cuentas habilitadas</div><div class="user-count-box"><b id="accessUnique">—</b>Usuarios que ingresaron</div><div class="user-count-box"><b id="accessTotal">—</b>Total de ingresos</div></div>
+ <label for="accessPeriod">Período (hora Colombia)</label><select id="accessPeriod"><option value="1">Hoy</option><option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option></select>
+ <button id="accessRefresh" class="blue" type="button">↻ Actualizar estadísticas</button><div id="accessMessage" class="small" role="status"></div>
+ <div class="access-filters"><div><label for="accessSearch">Buscar usuario</label><input id="accessSearch" type="search" placeholder="Nombre del usuario"></div><div><label for="accessFilter">Actividad</label><select id="accessFilter"><option value="all">Todos los usuarios</option><option value="active">Con ingresos</option><option value="inactive">Sin ingresos</option></select></div></div><div id="accessVisible" class="small" aria-live="polite"></div><div class="access-table"><table><thead><tr><th>Posición</th><th>Usuario</th><th>Ingresos ↓</th><th>Último acceso del período</th></tr></thead><tbody id="accessRows"></tbody></table></div>
+ <div class="small">Ingresos contabilizados con intervalo mínimo de 5 minutos. No representa usuarios conectados en vivo.</div></div></dialog>
 
 <main>
  <div id="map"></div>
@@ -996,6 +1114,7 @@ body.blast-role-user #cloudOperationSection > .section-body > .tajos-subsection:
     <button id="followGpsBtn" title="Centrar GPS">📍 GPS</button>
     <button id="planBtn" title="Volver al plano cargado">🗺️ Plano</button>
     <div id="bearingBadge">0°</div>
+    <button id="sequenceMapBtn" type="button" aria-pressed="false">Ocultar Secuencias</button>
    </div>
 
    <div id="smartInfo">
@@ -1008,6 +1127,7 @@ body.blast-role-user #cloudOperationSection > .section-body > .tajos-subsection:
 </main>
 </div>
 
+<dialog id="ganttDialog" style="width:96vw;height:94vh;max-width:none;max-height:none;background:#111827;color:white;border:1px solid #475569;border-radius:12px;padding:16px"><div style="display:flex;align-items:center;gap:12px"><h2 style="flex:1;margin:0">BLASTMAPGPS · GANTT</h2><button id="ganttClose" style="width:auto">Cerrar ✕</button></div><label>Cargar Gantt PDF</label><input id="ganttFile" type="file" accept="application/pdf"><p id="ganttInfo" class="small">Carga un PDF</p><label for="gsTajo">Nombre del tajo</label><input id="gsTajo" placeholder="Ej. Oreganal"><p id="ganttMessage" role="status" class="small"></p><div id="gaSimple"></div><div class="grid3"><button id="gaOriginal">PDF original</button><button id="ganttDownload" class="purple">Descargar resumen</button><button id="ganttShare" class="blue">Compartir resumen</button></div></dialog><style>#ganttDialog::backdrop{background:#0009}.gs-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.gs-kpis>div{background:#1e293b;padding:12px;border-radius:8px;text-align:center}.gs-kpis b{display:block;font-size:26px}.gs-kpis small{font-size:11px}.gs-scroll{overflow:auto;max-height:55vh}.gs-table{min-width:650px;background:#f8fafc;color:#172033}.gs-table th,.gs-table td{border:1px solid #aab7c4;text-align:center;padding:7px;white-space:nowrap}.gs-table thead th{background:#123747;color:white;position:sticky;top:0}.gs-table tbody tr:nth-child(even){background:#e2e8f0}.gs-table .gs-green{background:#4ade80}.gs-table .gs-red{background:#ef4444}.gs-table .gs-none{background:white}.gs-actions{display:flex;gap:4px}.gs-actions button{width:auto;margin:0;font-size:11px;padding:6px}.gs-actions button.none{background:#64748b}@media(max-width:600px){.gs-kpis{grid-template-columns:repeat(2,1fr)}}</style>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script>
@@ -1232,16 +1352,17 @@ function updateCloudHelpForRole(){ /* Ayuda descriptiva retirada de la interfaz.
 
 function updateVisibleSectionNumbers(){
  // Los identificadores y permisos permanecen intactos; solo se cambia el texto visible.
- const labels={1:"Cargar plano",5:"Áreas registradas",8:"Registrar nueva área",9:"GPS/Coordenadas/Medición",10:"Tajos",11:"Administración de usuarios",3:"PDF inteligente",4:"Rangos de alerta",6:"Historial de alertas"};
- const en={1:"Load plan",5:"Registered areas",8:"Register new area",9:"GPS/Coordinates/Measurement",10:"Pits",11:"User administration",3:"Smart PDF",4:"Alert ranges",6:"Alert history"};
+ const labels={1:"Cargar plano",5:"Áreas registradas",8:"Registrar nueva área",9:"GPS/Coordenadas/Medición",10:"Tajos",11:"Administración de usuarios",13:"Estadísticas de acceso",3:"PDF inteligente",4:"Rangos de alerta",6:"Historial de alertas"};
+ const en={1:"Load plan",5:"Registered areas",8:"Register new area",9:"GPS/Coordinates/Measurement",10:"Pits",11:"User administration",13:"Access statistics",3:"Smart PDF",4:"Alert ranges",6:"Alert history"};
  const names=appLang==="en"?en:labels;
- const order=isSuperAdmin()?[1,10,9,3,4,6,11]:isAdmin()?[1,10,9,11]:[10,9];
+ const order=isAdmin()?[1,10,12,9,11,13]:[10,12,9];
+ const gantt=document.getElementById("ganttLocalCard");if(gantt)gantt.querySelector("summary").textContent=`📊 ${order.indexOf(12)+1}. GANTT`;
  document.querySelectorAll(".sidebar-section").forEach(section=>{
   const n=Number(section.dataset.section);
   const title=section.querySelector(":scope > .section-head .section-title");
   if(!title||!names[n])return;
   const number=order.indexOf(n)+1;
-  if(number)title.textContent=`${number}. ${!isAdmin()&&n===10?(appLang==="en"?"Plans":"Planos"):names[n]}`;
+  if(number)title.textContent=`${number}. ${names[n]}`;
  });
 }
 
@@ -1293,6 +1414,9 @@ function groupTajosTools(){
  // Los planos quedan disponibles dentro de su desplegable.
  const state=document.getElementById("cloudOperationState");
  if(state)state.after(planos);else cloudBody.prepend(planos);
+ const summary=document.createElement('details');summary.id='shotSummary';summary.className='nested-tools tajos-subsection';
+ summary.innerHTML='<summary>📊 Resumen de Disparos <span class="subsection-chevron" aria-hidden="true">⌄</span></summary>'+['Norte','Sur'].map(z=>`<details class="nested-tools tajos-subsection"><summary>📅 Disparos Zona ${z} <span class="subsection-chevron" aria-hidden="true">⌄</span></summary><button type="button" data-zone="${z}">Ver tablero semanal</button></details>`).join('');
+ planos.after(summary);summary.querySelectorAll('button').forEach(b=>b.onclick=()=>openShotWeek(b.dataset.zone));
  [[8,"🧨 Registrar nueva área"],[5,"📍 Áreas registradas"]].forEach(([n,label])=>{
   const from=aside.querySelector(`.sidebar-section[data-section="${n}"]`);
   const body=from?.querySelector(":scope > .section-body");
@@ -1315,6 +1439,7 @@ function configureSidebarForRole(){
 
  const sectionByNumber=n=>aside.querySelector(`.sidebar-section[data-section="${n}"]`);
  updateCloudHelpForRole();
+ const gantt=document.getElementById("ganttLocalCard");if(gantt){gantt.querySelector("#ganttOpen").hidden=!isAdmin();}
 
  document.querySelectorAll(".sidebar-section").forEach(section=>{
   section.classList.remove("role-hidden");
@@ -1325,17 +1450,23 @@ function configureSidebarForRole(){
    const section=sectionByNumber(n);
    if(section)aside.insertBefore(section,footer);
   });
-  [3,4,6].forEach(n=>sectionByNumber(n)?.classList.toggle("role-hidden",!isSuperAdmin()));
-  footer.classList.toggle("role-hidden",!isSuperAdmin());
+  let extra=document.getElementById("superAdminExtraTools");
+  if(!extra){extra=document.createElement("details");extra.id="superAdminExtraTools";extra.className="nested-tools";extra.innerHTML="<summary>Herramientas avanzadas</summary>";footer.before(extra);}
+  [3,4,6].forEach(n=>{const section=sectionByNumber(n);if(section){extra.appendChild(section);section.classList.toggle("role-hidden",!isSuperAdmin());}});
+  extra.classList.toggle("hidden",!isSuperAdmin());
+  footer.classList.add("role-hidden");
+  sectionByNumber(10)?.after(document.getElementById("ganttLocalCard"));
+  sectionByNumber(11)?.after(sectionByNumber(13));
   updateVisibleSectionNumbers();
   return;
  }
 
- [1,2,3,4,5,6,7,8,11].forEach(n=>{
+ [1,2,3,4,5,6,7,8,11,13].forEach(n=>{
   const section=sectionByNumber(n);
   if(section)section.classList.add("role-hidden");
  });
 
+ document.getElementById("superAdminExtraTools")?.classList.add("hidden");
  footer.classList.add("role-hidden");
  [10,9].forEach(n=>{
   const section=sectionByNumber(n);
@@ -1344,6 +1475,7 @@ function configureSidebarForRole(){
 
  document.querySelectorAll(".sidebar-section").forEach(s=>setSectionOpen(s,false));
  const cloud=sectionByNumber(10);
+ cloud?.after(document.getElementById("ganttLocalCard"));
  // Mantener todos los paneles cerrados al iniciar, también para usuarios.
  if(cloud)setSectionOpen(cloud,false);
  // Mostrar directamente la lista de planos al abrir «1. Planos».
@@ -1371,18 +1503,92 @@ function placeSequenceVisibilityControl(admin){
 }
 function applyAccessRole(){
  const admin=isAdmin();
+ // Rutas locales disponibles para todos los perfiles activos.
+ const routesTool=$("gpsRoutesTool");
+ const gpsBody=document.querySelector('.sidebar-section[data-section="9"] > .section-body');
+ if(routesTool && gpsBody){
+  const anchor=$("geofencesTool");
+  if(anchor && anchor.parentElement===gpsBody)gpsBody.insertBefore(routesTool,anchor);
+  else gpsBody.appendChild(routesTool);
+  routesTool.classList.remove("hidden","role-hidden","admin-only-disabled");
+  routesTool.hidden=false;
+  routesTool.style.setProperty("display","block","important");
+ }
+ $("routeSimStart").classList.remove("hidden","role-hidden","admin-only-disabled");
  placeSequenceVisibilityControl(admin);
  document.body.classList.toggle("blast-role-user",!admin);
  $("readonlyNote").classList.remove("visible");
  setAdminControlState(!admin);
  $("adminUsersSection")?.classList.toggle("admin-visible",admin);
+ $("accessStatsSection").classList.toggle("admin-visible",admin);
+ if(!admin)clearAccessStats();
  $("cloudAdminControls")?.classList.toggle("visible",admin);
  configureSidebarForRole();
  if(admin)loadAdminUsers();
  renderAreasList?.();
  updateSidebarSummaries?.();
 }
-function openApp(){ geofenceLoad();localSketchOwner=null;loadLocalAnnotations(); $("authGate").classList.add("hidden");$("sessionBar").classList.add("visible");$("sessionName").textContent=currentProfile?.full_name||currentAuthUser?.email||"Usuario";const a=isAdmin(),s=isSuperAdmin();$("sessionRole").textContent=s?(appLang==="en"?"Super Administrator":"Superadministrador"):a?(appLang==="en"?"Administrator":"Administrador"):(appLang==="en"?"User":"Usuario");$("sessionRole").className=s?"superadmin":a?"":"user";applyAccessRole();
+
+/* Estadísticas independientes: solo apertura autenticada, sin Realtime. */
+let accessRecordedUser=null, accessRecordPromise=null, accessQueryVersion=0, accessCachedRows=[];
+function registerAccessOnce(){
+ const uid=currentAuthUser?.id;
+ if(!uid||currentProfile?.account_status!=="active"||accessRecordedUser===uid)return;
+ accessRecordedUser=uid;
+ accessRecordPromise=(async()=>{try{const {error}=await supabase.rpc("register_app_access");if(error)throw error;}catch(e){if(accessRecordedUser===uid)accessRecordedUser=null;console.warn("Registro de acceso no disponible",e);}})();
+}
+function clearAccessStats(){
+ ++accessQueryVersion;
+ $("accessStatsSection").classList.remove("admin-visible");
+ if($("accessDialog").open)$("accessDialog").close();
+ accessCachedRows=[];$("accessSearch").value="";$("accessFilter").value="all";$("accessVisible").textContent="";
+ $("accessRows").replaceChildren();$("accessMessage").textContent="";
+ for(const id of ["accessRegistered","accessEnabled","accessUnique","accessTotal"])$(id).textContent="—";
+}
+function accessDate(daysBack){
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Bogota",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+ const part=t=>parts.find(p=>p.type===t).value;
+ const d=new Date(Date.UTC(+part("year"),+part("month")-1,+part("day")-daysBack));return d.toISOString().slice(0,10);
+}
+async function loadAccessStats(){
+ if(!isAdmin()||currentProfile?.account_status!=="active"||!$("accessDialog").open)return;
+ const uid=currentAuthUser.id, version=++accessQueryVersion;
+ const valid=()=>version===accessQueryVersion&&currentAuthUser?.id===uid&&isAdmin()&&currentProfile?.account_status==="active";
+ const period=Number($("accessPeriod").value), start=accessDate(period-1), end=accessDate(0);
+ $("accessMessage").textContent="Consultando estadísticas…";accessCachedRows=[];renderAccessRows();
+ for(const id of ["accessRegistered","accessEnabled","accessUnique","accessTotal"])$(id).textContent="—";
+ try{
+ await accessRecordPromise;
+ const profiles=[], totals=new Map();
+ for(let i=0;;i+=500){const {data,error}=await supabase.from("profiles").select("id,full_name,account_status").order("id").range(i,i+499);if(error)throw error;if(!valid())return;profiles.push(...data);if(data.length<500)break;}
+ for(let i=0;;i+=500){const {data,error}=await supabase.from("app_access_daily").select("user_id,access_date,access_count,last_access").gte("access_date",start).lte("access_date",end).order("user_id").order("access_date").range(i,i+499);if(error)throw error;if(!valid())return;for(const r of data){const a=totals.get(r.user_id)||{count:0,last:null};a.count+=Number(r.access_count);if(!a.last||Date.parse(r.last_access)>Date.parse(a.last))a.last=r.last_access;totals.set(r.user_id,a);}if(data.length<500)break;}
+ if(!valid())return;
+ const fmt=n=>n.toLocaleString("es-CO");
+ $("accessRegistered").textContent=fmt(profiles.length);$("accessEnabled").textContent=fmt(profiles.filter(p=>p.account_status==="active").length);$("accessUnique").textContent=fmt(totals.size);$("accessTotal").textContent=fmt([...totals.values()].reduce((n,a)=>n+a.count,0));
+ const rows=profiles.map(p=>({name:p.full_name||"Sin nombre",...(totals.get(p.id)||{count:0,last:null})}));
+ const known=new Set(profiles.map(p=>p.id));for(const [id,a] of totals)if(!known.has(id))rows.push({name:"Cuenta no disponible",...a});
+ rows.sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,"es"));
+ accessCachedRows=rows;renderAccessRows();
+ $("accessMessage").textContent=`${start} — ${end} · Datos desde la activación del registro.`;
+ }catch(e){if(valid())$("accessMessage").textContent="No fue posible consultar estadísticas: "+(e.message||e);}
+}
+function renderAccessRows(){
+ const norm=v=>v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+ const q=norm($("accessSearch").value.trim()), f=$("accessFilter").value;
+ const rows=accessCachedRows.map((r,i)=>({...r,rank:i+1})).filter(r=>norm(r.name).includes(q)&&(f==="all"||(f==="active"?r.count>0:r.count===0)));
+ const fragment=document.createDocumentFragment();
+ for(const r of rows){const tr=document.createElement("tr");for(const value of [r.rank,r.name,r.count.toLocaleString("es-CO"),r.last?new Date(r.last).toLocaleString("es-CO",{timeZone:"America/Bogota"}):"Sin registro"]){const td=document.createElement("td");td.textContent=value;tr.appendChild(td);}fragment.appendChild(tr);}
+ $("accessRows").replaceChildren(fragment);$("accessVisible").textContent=`${rows.length} de ${accessCachedRows.length} usuarios · Orden por ingresos descendente`;
+}
+$("accessOpen").addEventListener("click",()=>{if(!isAdmin()||currentProfile?.account_status!=="active")return;if(!$("accessDialog").open)$("accessDialog").showModal();loadAccessStats();});
+$("accessClose").addEventListener("click",()=>$("accessDialog").close());
+$("accessDialog").addEventListener("close",()=>{++accessQueryVersion;accessCachedRows=[];renderAccessRows();});
+$("accessSearch").addEventListener("input",renderAccessRows);
+$("accessFilter").addEventListener("change",renderAccessRows);
+$("accessPeriod").addEventListener("change",loadAccessStats);
+$("accessRefresh").addEventListener("click",loadAccessStats);
+
+function openApp(){ registerAccessOnce(); geofenceLoad();localSketchOwner=null;loadLocalAnnotations(); $("authGate").classList.add("hidden");$("sessionBar").classList.add("visible");$("sessionName").textContent=currentProfile?.full_name||currentAuthUser?.email||"Usuario";const a=isAdmin(),s=isSuperAdmin();$("sessionRole").textContent=s?(appLang==="en"?"Super Administrator":"Superadministrador"):a?(appLang==="en"?"Administrator":"Administrador"):(appLang==="en"?"User":"Usuario");$("sessionRole").className=s?"superadmin":a?"":"user";applyAccessRole();
  setTimeout(()=>{
   map.invalidateSize();
   // Todos los perfiles activos consultan la misma lista de últimas publicaciones.
@@ -1403,7 +1609,7 @@ $("forgotPasswordBtn").onclick=async()=>{const email=($("authEmail").value||$("r
 $("saveRecoveryPasswordBtn").onclick=async()=>{const p1=$("recoveryPassword").value,p2=$("recoveryPassword2").value;if(!validPassword(p1))return recoveryMsg("La contraseña no cumple los requisitos de seguridad.","warn");if(p1!==p2)return recoveryMsg("Las contraseñas no coinciden.","warn");$("saveRecoveryPasswordBtn").disabled=true;$("saveRecoveryPasswordBtn").textContent="Guardando…";try{const {error}=await supabase.auth.updateUser({password:p1});if(error)throw error;recoveryMsg("Contraseña actualizada correctamente.","ok");setTimeout(async()=>{await resolveAuthState()},900)}catch(e){recoveryMsg(e?.message||"No fue posible actualizar la contraseña.","bad")}finally{$("saveRecoveryPasswordBtn").disabled=false;$("saveRecoveryPasswordBtn").textContent="Guardar nueva contraseña"}};
 async function logoutCurrentSession(){try{await supabase.auth.signOut({scope:"local"})}finally{location.reload()}}
 $("logoutBtn").onclick=logoutCurrentSession;$("pendingLogoutBtn").onclick=logoutCurrentSession;$("blockedLogoutBtn").onclick=logoutCurrentSession;
-supabase.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){currentAuthUser=session?.user||null;showRecoveryPanel();return}if(event==="SIGNED_OUT"){currentAuthUser=currentProfile=currentAccessRole=null;geofenceOwnerId=null;geofencePoints=[];localSketchOwner=null;localSketchPlan=null;savedMapPoints=[];localSketches=[];localSketchStop();clearSavedPointMarkers();localSketchLayers.forEach(l=>map.removeLayer(l));localSketchLayers=[];geofenceStopCapture();geofenceRender();showAuthForms()}});
+supabase.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){currentAuthUser=session?.user||null;showRecoveryPanel();return}if(event==="SIGNED_OUT"){clearAccessStats();accessRecordedUser=null;currentAuthUser=currentProfile=currentAccessRole=null;geofenceOwnerId=null;geofencePoints=[];routeOwner=null;routeItems=[];routeDraft=null;routeRecording=false;localSketchOwner=null;localSketchPlan=null;savedMapPoints=[];localSketches=[];localSketchStop();clearSavedPointMarkers();localSketchLayers.forEach(l=>map.removeLayer(l));localSketchLayers=[];geofenceStopCapture();geofenceRender();showAuthForms()}});
 const recoveryCallback=location.hash.includes("type=recovery")||location.search.includes("type=recovery");setTimeout(()=>{if(!recoveryCallback)resolveAuthState()},250);
 
 
@@ -1931,11 +2137,13 @@ document.querySelectorAll(".section-head[data-toggle='section']").forEach(btn=>{
   }
   setSectionOpen(section,willOpen);
    if(willOpen&&section.id==="adminUsersSection"&&isAdmin())loadAdminUsers();
+
  });
 });
 document.querySelectorAll(".sidebar-section").forEach(s=>setSectionOpen(s,false));
 $("collapseSecondaryBtn").onclick=()=>{
  document.querySelectorAll(".sidebar-section").forEach(s=>setSectionOpen(s,false));
+ $("gpsRoutesTool").open=false;
 };
 if($("refreshUsersBtn"))$("refreshUsersBtn").onclick=()=>loadAdminUsers();
 function countActiveAreas(){
@@ -2005,6 +2213,7 @@ $("pdfFile").addEventListener("change",async e=>{
  renderAreasList();
  setCloudMeta(null);
 
+ hdReset();
  currentFileName=f.name;
  rawPdfBytes=new Uint8Array(await f.arrayBuffer());
  pdfJsDoc=await pdfjsLib.getDocument({data:rawPdfBytes.slice()}).promise;
@@ -2037,10 +2246,89 @@ async function readSmartData(bytes){
  return null;
 }
 
+// HD visual: render only the visible PDF region, without changing map coordinates.
+let hdPage=null,hdDoc=null,hdLayer=null,hdCanvas=null,hdTask=null,hdTimer=null,hdEpoch=0,hdBusy=false,hdRegion=null,hdMoving=false;
+function hdReset(){
+ ++hdEpoch;clearTimeout(hdTimer);hdPage=null;hdDoc=null;hdRegion=null;hdMoving=false;
+ if(hdTask)hdTask.cancel();
+ if(hdLayer){map.removeLayer(hdLayer);hdLayer=null;}
+ if(hdCanvas){hdCanvas.width=hdCanvas.height=0;hdCanvas=null;}
+}
+function hdSchedule(){
+ ++hdEpoch;clearTimeout(hdTimer);if(hdTask)hdTask.cancel();
+ hdMoving=false;
+ if(hdPage&&hdDoc===pdfJsDoc)hdTimer=setTimeout(hdRender,750);
+}
+async function hdRender(){
+ if(hdMoving)return;
+ if(navigator.scheduling?.isInputPending?.({includeContinuous:true})){hdTimer=setTimeout(hdRender,180);return;}
+ if(hdBusy){hdTimer=setTimeout(hdRender,120);return;}
+ if(!hdPage||hdDoc!==pdfJsDoc||!imageLayer)return;
+ const epoch=hdEpoch,page=hdPage,doc=hdDoc,base=imageLayer,w=canvasWidth,h=canvasHeight,logical=renderScale;
+ const size=map.getSize();if(!size.x||!size.y)return;
+ const corners=[[0,0],[size.x,0],[0,size.y],[size.x,size.y]].map(p=>leafletToCanvas(map.containerPointToLatLng(L.point(p))));
+ const pad=32/Math.pow(2,map.getZoom());
+ const x0=Math.max(0,Math.min(...corners.map(p=>p.x))-pad),y0=Math.max(0,Math.min(...corners.map(p=>p.y))-pad);
+ const x1=Math.min(w,Math.max(...corners.map(p=>p.x))+pad),y1=Math.min(h,Math.max(...corners.map(p=>p.y))+pad);
+ if(x1<=x0||y1<=y0)return;
+ const dpr=Math.min(2,window.devicePixelRatio||1),mobile=matchMedia('(max-width:900px)').matches;
+ const factor=Math.min(Math.pow(2,map.getZoom())*dpr,Math.sqrt((mobile?4000000:8000000)/((x1-x0)*(y1-y0))),4096/Math.max(x1-x0,y1-y0));
+ const original=$("pdfCanvas");if(factor<=Math.min(original.width/w,original.height/h)*1.05)return;
+ // Reuse the existing sharp region when it already covers this view.
+ if(hdRegion&&hdRegion.doc===doc&&hdRegion.base===base&&hdRegion.factor>=factor*.98&&hdRegion.x0<=x0&&hdRegion.y0<=y0&&hdRegion.x1>=x1&&hdRegion.y1>=y1)return;
+ const cv=document.createElement('canvas');cv.width=Math.ceil((x1-x0)*factor);cv.height=Math.ceil((y1-y0)*factor);
+ hdBusy=true;
+ let retained=false;
+ try{
+  const viewport=page.getViewport({scale:logical*factor});
+  hdTask=page.render({canvasContext:cv.getContext('2d'),viewport,transform:[1,0,0,1,-x0*factor,-y0*factor]});
+  // PDF.js normally yields in chunks. Explicitly give input and paint priority
+  // before resuming each chunk, and never resume an obsolete render.
+  const task=hdTask;
+  task.onContinue=resume=>{
+   requestAnimationFrame(()=>setTimeout(()=>{
+    if(epoch!==hdEpoch||hdMoving||doc!==pdfJsDoc||base!==imageLayer){task.cancel();return;}
+    resume();
+   },0));
+  };
+  await task.promise;hdTask=null;
+  if(epoch!==hdEpoch||doc!==pdfJsDoc||base!==imageLayer)return;
+  // Reuse the rendered canvas directly: no PNG encoding, decoding or duplicate bitmap.
+  await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
+  if(epoch!==hdEpoch||hdMoving||doc!==pdfJsDoc||base!==imageLayer)return;
+  const bounds=[[h-y0-cv.height/factor,x0],[h-y0,x0+cv.width/factor]];
+  const CanvasOverlay=L.ImageOverlay.extend({_initImage:function(){
+   this._image=cv;
+   L.DomUtil.addClass(cv,'leaflet-image-layer');
+   if(this._zoomAnimated)L.DomUtil.addClass(cv,'leaflet-zoom-animated');
+   if(this.options.className)L.DomUtil.addClass(cv,this.options.className);
+   cv.onselectstart=cv.onmousemove=L.Util.falseFn;
+   cv.style.pointerEvents='none';
+  }});
+  const next=new CanvasOverlay('',bounds,{interactive:false}).addTo(map);
+  next.bringToBack();base.bringToBack();
+  if(hdLayer)map.removeLayer(hdLayer);
+  if(hdCanvas)hdCanvas.width=hdCanvas.height=0;
+  hdLayer=next;hdCanvas=cv;retained=true;
+  hdRegion={doc,base,factor,x0,y0,x1:x0+cv.width/factor,y1:y0+cv.height/factor};
+ }catch(e){if(e?.name!=='RenderingCancelledException')console.warn('Detalle HD:',e);}
+ finally{hdTask=null;hdBusy=false;if(!retained)cv.width=cv.height=0;}
+}
+map.on('moveend zoomend rotateend resize',hdSchedule);
+function hdInterrupt(){hdMoving=true;++hdEpoch;clearTimeout(hdTimer);if(hdTask)hdTask.cancel();}
+map.on('movestart zoomstart dragstart',hdInterrupt);
+map.on('move zoom rotate',()=>{if(hdMoving){clearTimeout(hdTimer);} });
+// Cancel before Leaflet begins processing a new wheel or pinch gesture.
+map.getContainer().addEventListener('wheel',()=>{hdInterrupt();hdSchedule();},{capture:true,passive:true});
+map.getContainer().addEventListener('touchmove',hdInterrupt,{capture:true,passive:true});
+map.getContainer().addEventListener('touchend',hdSchedule,{passive:true});
+map.getContainer().addEventListener('touchcancel',hdSchedule,{passive:true});
+
 $("renderBtn").addEventListener("click",renderPdf);
 
 async function renderPdf(){
  if(!pdfJsDoc)return alert("Selecciona un PDF.");
+ hdReset();
  const n=Number($("pageNumber").value);
  renderScale=Number($("renderScale").value);
  const p=await pdfJsDoc.getPage(n);
@@ -2048,13 +2336,20 @@ async function renderPdf(){
  pageWidthPt=unscaled.width; pageHeightPt=unscaled.height;
  const vp=p.getViewport({scale:renderScale});
  canvasWidth=vp.width;canvasHeight=vp.height;
- const c=$("pdfCanvas");c.width=vp.width;c.height=vp.height;
- await p.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
+ const c=$("pdfCanvas");
+ // Raster quality is independent of the logical map coordinates.
+ const mobile=matchMedia('(max-width:900px)').matches;
+ const pixelBudget=mobile?12000000:28000000;
+ const rasterScale=Math.min(renderScale*2.5,Math.sqrt(pixelBudget/(unscaled.width*unscaled.height)),8192/Math.max(unscaled.width,unscaled.height));
+ const rv=p.getViewport({scale:rasterScale});
+ c.width=Math.ceil(rv.width);c.height=Math.ceil(rv.height);
+ await p.render({canvasContext:c.getContext("2d"),viewport:rv}).promise;
  const url=c.toDataURL("image/png");
 
  if(imageLayer)map.removeLayer(imageLayer);
  imageLayer=L.imageOverlay(url,[[0,0],[canvasHeight,canvasWidth]]).addTo(map);
  imageLayer.bringToBack(); map.fitBounds([[0,0],[canvasHeight,canvasWidth]]);
+ hdPage=p;hdDoc=pdfJsDoc;hdSchedule();
 
  // Al cambiar de plano se elimina completamente el contexto gráfico anterior.
  // Si es PDF inteligente, sus propias áreas se restauran inmediatamente después.
@@ -2301,6 +2596,7 @@ function applyControlPoints(){
  validateAffine(pts);
  // Volver a colocar las geocercas guardadas cuando el plano ya tiene coordenadas.
  geofenceRender();
+ routePaint();
  renderLocalSketches();
 }
 
@@ -2584,6 +2880,7 @@ function geofenceSave(){
  catch(e){geofenceMessage("No fue posible guardar estos puntos en el dispositivo. Descarga el PDF para conservarlos.");}
 }
 function geofenceLoad(){
+ routeLoad();
  const owner=currentAuthUser?.id||null;
  if(geofenceOwnerId===owner)return;
  geofenceOwnerId=owner;
@@ -3162,6 +3459,7 @@ $("localSketchFinishBtn").addEventListener("click",localSketchFinish);
 $("localSketchCancelBtn").addEventListener("click",()=>{localSketchStop();localSketchMessage("Dibujo cancelado.");});
 
 map.on("click",e=>{
+ if(routeRecording&&routeDraft?.simulated){routeSimPoint(e.latlng);return;}
  // IMPORTANTE: los polígonos existentes dejan propagar el click al mapa.
  // Así una simulación GPS dentro del polígono se procesa antes de mostrar
  // cualquier ficha informativa de la voladura.
@@ -3327,8 +3625,9 @@ function statusLabel(s){
 // Secuencia de disparos: metadatos independientes del estado de cargue.
 const sequenceMarkerLayers=new Map();
 document.addEventListener("change",e=>{
- if(e.target?.id==="sequenceVisible")refreshSequences();
+ if(e.target?.id==="sequenceVisible"){refreshSequences();const b=$("sequenceMapBtn");b.textContent=e.target.checked?"Mostrar Secuencias":"Ocultar Secuencias";b.setAttribute("aria-pressed",String(e.target.checked));}
 });
+$("sequenceMapBtn").onclick=()=>{const c=$("sequenceVisible");c.checked=!c.checked;c.dispatchEvent(new Event("change",{bubbles:true}));};
 const sequenceColors=["#dc2626","#1d4ed8","#15803d","#a21caf","#b45309","#0891b2","#7c3aed","#be123c"];
 function sequenceColor(n){return sequenceColors[(Number(n)-1)%sequenceColors.length]}
 function removeSequenceMarker(id){
@@ -3677,6 +3976,7 @@ function startGps(){
 function stopGps(){if(gpsWatch!==null){navigator.geolocation.clearWatch(gpsWatch);gpsWatch=null}$("gpsMessage").textContent="GPS detenido."}
 function useGps(g){
  lastGps=g;
+ routeOnGps(g);
  const p=geoToPixel(g.lat,g.lon);
  const gpsLL=canvasToLeaflet(p.x,p.y);
  if(!gpsMarker)gpsMarker=L.circleMarker(gpsLL,{radius:9,color:"#fff",weight:3,fillColor:"#2563eb",fillOpacity:1}).addTo(map);
@@ -4115,6 +4415,7 @@ async function downloadCloudPdf(path){
 }
 
 async function loadPdfBytesForCloud(bytes,fileName){
+ hdReset();
  currentFileName=fileName||"GeoPDF_cloud.pdf";
  rawPdfBytes=new Uint8Array(bytes);
  pdfJsDoc=await pdfjsLib.getDocument({data:rawPdfBytes.slice()}).promise;
@@ -4366,35 +4667,51 @@ async function enrichPublishedOperations(rows=[]){
  }));
  return rows;
 }
+
+function publishedSequenceGroups(data){
+ if(!Array.isArray(data))return null;
+ const groups=new Map(),unassigned=[];
+ for(const a of data){const n=Number(a.geojson?.properties?.blast_sequence_event);if(Number.isInteger(n)&&n>=1&&n<=99){if(!groups.has(n))groups.set(n,[]);groups.get(n).push(a)}else unassigned.push(a)}
+ return {groups:[...groups].sort((a,b)=>a[0]-b[0]).map(([n,items])=>({n,items,date:items.map(a=>a.geojson?.properties?.blast_sequence_date).find(v=>/^\d{4}-\d{2}-\d{2}$/.test(v||""))||null})),unassigned};
+}
+let shotZone='Norte',shotOffset=null;
+function openShotWeek(zone){shotZone=zone;shotOffset=null;renderShotWeek();document.getElementById('shotWeekDialog').showModal();scheduleCloudListRefresh()}
+function renderShotWeek(){
+ const zones={Norte:['ANNEX','TABACO','PUENTE'],Sur:['CUÑA SUR','EWP','OREGANAL','TAJO 100','PATILLA']};
+ const norm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim().replace(/\s+/g,' ');
+ const ops=currentPublishedOperations||[];
+ const grouped=zones[shotZone].map(t=>{const op=ops.find(o=>norm(o.mine_area)===norm(t));return {t,data:publishedSequenceGroups(op?._sequenceAreas)};});
+ const now=new Date();now.setHours(12,0,0,0);now.setDate(now.getDate()-(now.getDay()+6)%7+7*(shotOffset??0));
+ let days=Array.from({length:7},(_,i)=>{const d=new Date(now);d.setDate(d.getDate()+i);return {key:[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),label:d.toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short'})}});
+ if(shotOffset===null){const keys=[...new Set(grouped.flatMap(g=>g.data?.groups.map(x=>x.date).filter(Boolean)||[]))].sort();if(keys.length)days=keys.map(key=>({key,label:new Date(key+'T12:00:00').toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short'})}));}
+ const root=document.getElementById('shotWeekContent');
+ document.getElementById('shotWeekTitle').textContent='Disparos Zona '+shotZone;
+ root.innerHTML='<p>🟢 Disparada · 🔴 Cargada · ⚪ Planificada</p><div style="overflow:auto"><table class="shot-week-table" style="min-width:850px;table-layout:fixed"><thead><tr><th>Tajo</th>'+days.map(d=>`<th>${escapeHtml(d.label)}</th>`).join('')+'</tr></thead><tbody>'+grouped.map(({t,data})=>{return `<tr><th>${escapeHtml(t)}${!data?'<br><small>Sin datos disponibles</small>':''}</th>`+days.map(d=>'<td style="vertical-align:top">'+(data?data.groups.filter(g=>g.date===d.key).flatMap(g=>g.items).map(a=>{const c=a.status==='fired'?'#4ade80':['loaded','loading','primed'].includes(a.status)?'#ef4444':'#e2e8f0';return `<div style="background:${c};padding:7px;margin:3px 0;border-radius:5px;overflow-wrap:anywhere">${escapeHtml(a.name||'—')}</div>`}).join(''):'')+'</td>').join('')+'</tr>'}).join('')+'</tbody></table></div>';
+}
+
 function operationSequenceHtml(op){
  const data=op._sequenceAreas;
  if(data===null)return '<div class="cloud-sequence-line">Secuencias no disponibles. Comprueba la conexión.</div>';
  if(!Array.isArray(data))return '<div class="cloud-sequence-line">Consultando secuencias…</div>';
- const groups=new Map(),unassigned=[];
- data.forEach(a=>{
-  const props=a.geojson?.properties||{};
-  const n=Number(props.blast_sequence_event);
-  if(Number.isInteger(n)&&n>=1&&n<=99){if(!groups.has(n))groups.set(n,[]);groups.get(n).push(a)}
-  else unassigned.push(a);
- });
+ const {groups,unassigned}=publishedSequenceGroups(data);
  const nameHtml=a=>{
   const kind=["loaded","loading","primed"].includes(a.status)?"loaded":a.status==="fired"?"fired":"planned";
   return `<span class="cloud-sequence-name ${kind}">${escapeHtml(a.name||"—")}</span>`;
  };
  let html='<div class="cloud-operation-sequences">';
- [...groups].sort((a,b)=>a[0]-b[0]).forEach(([n,items])=>{
-  const dates=items.map(a=>a.geojson?.properties?.blast_sequence_date).filter(v=>/^\d{4}-\d{2}-\d{2}$/.test(v||""));
-  const date=dates.length?` <span class="cloud-sequence-date">· ${escapeHtml(dates[0].split("-").reverse().join("/"))}</span>`:"";
+ groups.forEach(({n,items,date:groupDate})=>{
+  const date=groupDate?` <span class="cloud-sequence-date">· ${escapeHtml(groupDate.split("-").reverse().join("/"))}</span>`:"";
   html+=`<div class="cloud-sequence-line"><span style="color:${sequenceColor(n)}">●</span> <b>${escapeHtml(sequenceEventLabel(n))}:</b> ${items.map(nameHtml).join(", ")}${date}</div>`;
  });
  html+=`<div class="cloud-sequence-line"><b>Sin secuencia:</b> ${unassigned.length?unassigned.map(nameHtml).join(", "):"Ninguna"}</div>`;
- if(!groups.size && !unassigned.length)html='<div class="cloud-operation-sequences"><div class="cloud-sequence-line">Sin áreas registradas.</div>';
+ if(!groups.length && !unassigned.length)html='<div class="cloud-operation-sequences"><div class="cloud-sequence-line">Sin áreas registradas.</div>';
  return html+'</div>';
 }
 // Mantener los tajos que el usuario abrió durante las actualizaciones en vivo.
 const expandedCloudTajos=new Set();
 function renderCurrentPublishedOperations(rows=[]){
  currentPublishedOperations=rows||[];
+ if(document.getElementById("shotWeekDialog")?.open)renderShotWeek();
  const root=$("cloudOperationsList");
  if(!root)return;
  root.innerHTML="";
@@ -4702,7 +5019,173 @@ async function exportSmartPdf(){
 }
 function hexRgb(h){h=h.replace("#","");return[parseInt(h.slice(0,2),16)/255,parseInt(h.slice(2,4),16)/255,parseInt(h.slice(4,6),16)/255]}
 
+
+/* RUTAS GPS LOCALES - independiente de Supabase y de las geocercas */
+let routeItems=[],routeSelected=null,routeDraft=null,routeRecording=false,routePaused=false,routeLayers=[],routeOwner=null;
+const routeKey=()=>"blastmapgps_rutas_v1_"+(currentAuthUser?.id||"sin_sesion");
+const routeStatus=t=>{$("routeStatus").textContent=t;};
+const routePlan=()=>String($("pageNumber")?.value||"1")+"|"+String($("mineArea")?.value||"")+"|"+String(pdfJsDoc?.numPages||"");
+function routeLoad(){
+ const id=currentAuthUser?.id||null;if(id===routeOwner)return;
+ routeOwner=id;routeRecording=false;routePaused=false;routeDraft=null;routeSelected=null;routeExportIds.clear();routeHidden.clear();
+ $("routeStart").disabled=false;$("routeSimStart").disabled=false;$("routePause").disabled=true;$("routeFinish").disabled=true;
+ try{const v=id?JSON.parse(localStorage.getItem(routeKey())||"[]"):[];const sim=id?JSON.parse(localStorage.getItem(routeKey()+"_sim")||"[]"):[];routeItems=[...(Array.isArray(v)?v:[]),...(Array.isArray(sim)?sim:[])].filter(r=>Array.isArray(r.points)&&r.points.length>1);}catch(e){routeItems=[];}
+ routeRender();
+}
+function routeSave(){try{localStorage.setItem(routeKey(),JSON.stringify(routeItems.filter(r=>!r.simulated),(k,v)=>k==="_marker"?undefined:v));localStorage.setItem(routeKey()+"_sim",JSON.stringify(routeItems.filter(r=>r.simulated),(k,v)=>k==="_marker"?undefined:v));return true;}catch(e){routeStatus("No hay espacio para guardar. Exporta tus rutas y libera almacenamiento.");return false;}}
+function routeDistance(a,b){const rad=Math.PI/180,dl=(b.lon-a.lon)*rad,dphi=(b.lat-a.lat)*rad;const h=Math.sin(dphi/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dl/2)**2;return 12742000*Math.asin(Math.min(1,Math.sqrt(h)));}
+function routeLength(points){return points.reduce((sum,p,i)=>i?sum+routeDistance(points[i-1],p):0,0);}
+function routeClearLayers(){routeLayers.forEach(l=>map.removeLayer(l));routeLayers=[];}
+const routePalette=["#9333ea","#2563eb","#ea580c","#0891b2","#db2777","#15803d","#795548","#111827"];
+function routeColor(r){if(!r.color){const used=new Set(routeItems.filter(x=>x!==r).map(x=>x.color));r.color=routePalette.find(c=>!used.has(c))||`hsl(${(routeItems.indexOf(r)*137.508+360)%360},80%,40%)`;}return r.color;}
+let routeHidden=new Set(),routeExportIds=new Set();
+function routeLabel(r,z){return `${z.name}`;}
+function routePaint(){
+ const undo=$("routeUndo");const active=routeRecording&&routeDraft?.simulated;undo.classList.toggle("hidden",!active);undo.disabled=!active||!routeDraft?.points.length;
+ routeClearLayers();if(!affine)return;
+ const all=routeItems.map(r=>({r,draft:false}));if(routeDraft)all.push({r:routeDraft,draft:true});
+ for(const {r,draft} of all){if(r.plan!==routePlan()||(!draft&&routeHidden.has(r.id)))continue;
+  const coords=r.points.map(p=>{const q=geoToPixel(p.lat,p.lon);return canvasToLeaflet(q.x,q.y)});
+  if(!coords.length)continue;
+  const line=L.polyline(coords,{color:routeColor(r),weight:5,opacity:.95,dashArray:"10 8",lineCap:"butt",interactive:false}).addTo(map);routeLayers.push(line);
+  for(const [i,z] of (r.zones||[]).entries()){
+   const ll=coords[z.index];if(!ll)continue;
+   const m=L.circleMarker(ll,{radius:7,color:"white",weight:2,fillColor:routeColor(r),fillOpacity:1,bubblingMouseEvents:false}).addTo(map);
+   const label=document.createElement("span");label.textContent=(i+1)+". "+z.name;m.bindTooltip(label,{direction:"top"});
+   m.on("mouseover",()=>{m.setRadius(12);m.openTooltip();});m.on("mouseout",()=>{m.setRadius(7);m.closeTooltip();});
+   const panel=document.createElement("div");panel.style.minWidth="190px";const title=document.createElement("strong");title.textContent=(i+1)+". "+z.name;panel.append(title);
+   const edit=document.createElement("button");edit.type="button";edit.textContent="✎ Editar nombre";edit.style.background="#2563eb";edit.onclick=()=>{const n=prompt("Nombre de la vía o zona",z.name);if(!n?.trim())return;z.name=n.trim().slice(0,100);map.closePopup();routeSave();routeRender();};
+   const del=document.createElement("button");del.type="button";del.textContent="Eliminar zona";del.style.background="#b91c1c";del.onclick=()=>{if(!confirm("¿Eliminar esta zona? La ruta se conservará."))return;r.zones=r.zones.filter(v=>v!==z);map.closePopup();routeSave();routeRender();};panel.append(edit,del);L.DomEvent.disableClickPropagation(panel);m.bindPopup(panel,{closeButton:true});
+   m.on("click",()=>{m.closeTooltip();m.setRadius(12);});m.on("popupclose",()=>m.setRadius(7));z._marker=m;routeLayers.push(m);
+  }
+  if(!draft){const hit=L.polyline(coords,{weight:20,opacity:0,bubblingMouseEvents:false}).addTo(map);routeLayers.push(hit);hit.on("click",e=>{if(routeRecording||localSketchDraft||simulateMode||geofenceCaptureMode||pointCaptureMode||measureMode||currentDraw)return;let best=0,d=Infinity;coords.forEach((ll,i)=>{const v=map.latLngToContainerPoint(ll).distanceTo(map.latLngToContainerPoint(e.latlng));if(v<d){d=v;best=i;}});const name=prompt("Nombre de la vía o zona en este punto:");if(!name?.trim())return;r.zones=r.zones||[];r.zones.push({index:best,name:name.trim().slice(0,100)});r.zones.sort((a,b)=>a.index-b.index);routeSelected=r.id;routeSave();routeRender();});}
+  for(const [idx,color] of (coords.length===1?[[0,"#16a34a"]]:[[0,"#16a34a"],[coords.length-1,"#dc2626"]]))routeLayers.push(L.circleMarker(coords[idx],{radius:7,color:"white",weight:2,fillColor:color,fillOpacity:1,interactive:false}).addTo(map));
+  for(const z of (r.zones||[]))if(z._marker&&map.hasLayer(z._marker))z._marker.bringToFront();
+ }
+}
+function routeRender(){
+ const root=$("routeList");root.replaceChildren();
+ for(const r of routeItems){const wrap=document.createElement("div");wrap.className="geofence-point";
+  const radio=document.createElement("input");radio.type="checkbox";radio.style.width="auto";radio.title="Incluir en PDF";radio.checked=routeExportIds.has(r.id);radio.onchange=()=>{if(radio.checked)routeExportIds.add(r.id);else routeExportIds.delete(r.id);};
+  const name=document.createElement("span");name.textContent=" "+r.name+" · "+(routeLength(r.points)/1000).toFixed(2)+" km · "+r.points.length+" puntos";
+  const go=document.createElement("button");go.type="button";go.textContent="Ver ruta";go.onclick=()=>{routeSelected=r.id;routeExportIds.add(r.id);routeHidden.delete(r.id);routeRender();const latlngs=r.points.map(p=>{const q=geoToPixel(p.lat,p.lon);return canvasToLeaflet(q.x,q.y)});if(affine&&latlngs.length>1)map.fitBounds(L.latLngBounds(latlngs).pad(.15));};
+  const del=document.createElement("button");del.type="button";del.className="red";del.textContent="Eliminar";del.onclick=()=>{if(!confirm("¿Eliminar esta ruta local?"))return;routeItems=routeItems.filter(x=>x.id!==r.id);routeExportIds.delete(r.id);if(routeSelected===r.id)routeSelected=routeItems[0]?.id||null;routeSave();routeRender();};
+  name.style.color=routeColor(r);const show=document.createElement("button");show.textContent=routeHidden.has(r.id)?"Mostrar en plano":"Ocultar del plano";show.onclick=()=>{if(routeHidden.has(r.id))routeHidden.delete(r.id);else routeHidden.add(r.id);routeRender();};
+  wrap.append(radio,name,document.createElement("br"),go,show,del);
+  const hint=document.createElement("div");hint.className="small";hint.textContent="Toca la línea de la ruta para nombrar una vía o zona.";wrap.append(hint);
+  for(const [i,z] of (r.zones||[]).entries()){const b=document.createElement("button");b.textContent=(i+1)+". "+z.name;const highlight=()=>{if(z._marker&&map.hasLayer(z._marker)){z._marker.setRadius(12);z._marker.openTooltip();}};b.onmouseenter=highlight;b.onmouseleave=()=>{z._marker?.setRadius(7);z._marker?.closeTooltip();};b.onclick=()=>{routeHidden.delete(r.id);routePaint();highlight();if(z._marker)map.panTo(z._marker.getLatLng());};wrap.append(b);}
+  root.append(wrap);
+ }
+ if(!routeItems.length)root.textContent="Todavía no hay rutas guardadas.";
+ routePaint();
+}
+function routeOnGps(g){
+ if(routeOwner!==(currentAuthUser?.id||null))routeLoad();
+ if(!routeRecording||routePaused||!routeDraft||routeDraft.simulated||g.simulated)return;
+ if(!Number.isFinite(g.lat)||!Number.isFinite(g.lon)||!Number.isFinite(g.accuracy)||g.accuracy>35){routeStatus("Lectura GPS descartada: precisión insuficiente (máx. 35 m).");return;}
+ const p={lat:g.lat,lon:g.lon,t:g.timestamp||Date.now(),accuracy:g.accuracy};const prev=routeDraft.points.at(-1);
+ if(prev){const dt=(p.t-prev.t)/1000,dist=routeDistance(prev,p);if(dt<=0||dist<3)return;if(dt>45){routePaused=true;routeStatus("Pérdida prolongada de GPS. Ruta pausada para evitar un salto. Reanuda al recuperar señal.");$("routePause").textContent="▶ Reanudar";return;}if(dist/dt>35){routeStatus("Salto de GPS descartado.");return;}}
+ routeDraft.points.push(p);routePaint();routeStatus("Grabando · "+routeDraft.points.length+" puntos · "+(routeLength(routeDraft.points)/1000).toFixed(2)+" km · ±"+Math.round(g.accuracy)+" m");
+}
+function routeSimPoint(latlng){
+ if(routePaused||!affine||!routeDraft||routeDraft.plan!==routePlan())return;
+ const pc=leafletToCanvas(latlng),c=$("pdfCanvas");
+ if(pc.x<0||pc.y<0||pc.x>c.width||pc.y>c.height)return;
+ const g=pixelToGeo(pc.x,pc.y);if(!Number.isFinite(g.lat)||!Number.isFinite(g.lon))return;
+ routeDraft.points.push({lat:g.lat,lon:g.lon,t:Date.now(),simulated:true});
+ routePaint();routeStatus(""+routeDraft.points.length+" puntos. Marca el siguiente punto o finaliza.");
+}
+$("routeSimStart").onclick=()=>{
+ routeLoad();if(routeRecording)return;
+ if(!affine)return alert("Abre primero un plano georreferenciado.");
+ if(localSketchDraft||simulateMode||geofenceCaptureMode||pointCaptureMode||measureMode||currentDraw)return alert("Finaliza la otra herramienta activa antes de simular.");
+ routeDraft={id:"sim"+Date.now(),name:$("routeName").value.trim()||"Ruta de prueba",plan:routePlan(),date:new Date().toISOString(),points:[],simulated:true};
+ routeRecording=true;routePaused=false;$("routeStart").disabled=true;$("routeSimStart").disabled=true;$("routePause").disabled=false;$("routeFinish").disabled=false;$("routePause").textContent="⏸ Pausar";
+ routePaint();routeStatus("Toca el plano para marcar el inicio y los siguientes puntos.");
+};
+$("routeStart").onclick=()=>{
+ routeLoad();if(!affine)return alert("Abre primero un plano georreferenciado.");if(routeRecording)return;
+ if(!navigator.geolocation)return alert("Este dispositivo no ofrece geolocalización.");
+ const name=$("routeName").value.trim()||"Ruta "+new Date().toLocaleString("es-CO");
+ routeDraft={id:"r"+Date.now(),name,plan:routePlan(),date:new Date().toISOString(),points:[]};routeRecording=true;routePaused=false;
+ $("routeStart").disabled=true;$("routeSimStart").disabled=true;$("routePause").disabled=false;$("routeFinish").disabled=false;$("routePause").textContent="⏸ Pausar";
+ startGps();routeStatus("Esperando señal GPS para registrar el primer punto...");
+};
+$("routeUndo").onclick=()=>{if(!routeRecording||!routeDraft?.simulated||!routeDraft.points.length)return;routeDraft.points.pop();routePaint();routeStatus(""+routeDraft.points.length+" puntos. Marca el siguiente punto para corregir la ruta.");};
+$("routePause").onclick=()=>{if(!routeRecording)return;routePaused=!routePaused;$("routePause").textContent=routePaused?"▶ Reanudar":"⏸ Pausar";routeStatus(routeDraft?.simulated?(routePaused?"Trazado pausado.":"Trazado reanudado. Toca el plano."):(routePaused?"Grabación pausada.":"Grabación reanudada. Esperando GPS..."));};
+$("routeFinish").onclick=()=>{
+ if(!routeRecording)return;routeRecording=false;routePaused=false;$("routeStart").disabled=false;$("routeSimStart").disabled=false;$("routePause").disabled=true;$("routeFinish").disabled=true;
+ if(routeDraft.points.length<2){routeDraft=null;routeRender();routeStatus("No se guardó: se necesitan al menos dos puntos GPS válidos.");return;}
+ const r=routeDraft;routeDraft=null;routeItems.push(r);routeSelected=r.id;routeExportIds.clear();routeExportIds.add(r.id);const saved=routeSave();routeRender();routeStatus(saved?(r.simulated?"Ruta de prueba guardada localmente: ":"Ruta guardada localmente: ")+r.name:"Ruta finalizada, pero no pudo guardarse en este dispositivo.");
+};
+async function routeExport(action){
+ const selected=routeItems.filter(x=>routeExportIds.has(x.id));if(!selected.length)return alert("Selecciona una o varias rutas guardadas.");const r=selected[0];
+ if(!affine||!$("pdfCanvas").width)return alert("Abre el plano georreferenciado correspondiente a la ruta.");
+ if(selected.some(r=>r.plan!==routePlan()))return alert("Selecciona únicamente rutas del plano y página abiertos.");
+ const src=$("pdfCanvas"),projected=selected.map(r=>({r,pts:r.points.map(p=>geoToPixel(p.lat,p.lon))})),pts=projected.flatMap(v=>v.pts);
+ if(pts.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y)))return alert("No se pudieron proyectar todos los puntos de la ruta.");
+ const fit=$("routePdfMode").value==="fit",minX=Math.min(...pts.map(p=>p.x)),maxX=Math.max(...pts.map(p=>p.x)),minY=Math.min(...pts.map(p=>p.y)),maxY=Math.max(...pts.map(p=>p.y));
+ const pad=Math.max(35,Math.max(maxX-minX,maxY-minY)*.12);
+ const crop=fit?{x:Math.max(0,minX-pad),y:Math.max(0,minY-pad),w:0,h:0}:{x:0,y:0,w:src.width,h:src.height};
+ if(fit){crop.w=Math.min(src.width-crop.x,maxX+pad-crop.x);crop.h=Math.min(src.height-crop.y,maxY+pad-crop.y);if(crop.w<=0||crop.h<=0)return alert("La ruta está fuera del plano abierto.");}
+ const scale=Math.min(1.5,1900/Math.max(crop.w,crop.h)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(crop.w*scale));c.height=Math.max(1,Math.round(crop.h*scale));
+ const ctx=c.getContext("2d");ctx.drawImage(src,crop.x,crop.y,crop.w,crop.h,0,0,c.width,c.height);
+ ctx.save();ctx.scale(c.width/crop.w,c.height/crop.h);ctx.translate(-crop.x,-crop.y);for(const {r,pts} of projected){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.lineJoin="round";ctx.lineCap="butt";ctx.setLineDash([12/scale,9/scale]);ctx.lineWidth=Math.max(4,Math.min(crop.w,crop.h)*.007);ctx.strokeStyle="#ffffff";ctx.stroke();ctx.lineWidth=Math.max(2.5,Math.min(crop.w,crop.h)*.0045);ctx.strokeStyle=routeColor(r);ctx.stroke();ctx.setLineDash([]);
+ for(const [p,color] of [[pts[0],"#16a34a"],[pts.at(-1),"#dc2626"]]){ctx.beginPath();ctx.arc(p.x,p.y,Math.max(5,Math.min(crop.w,crop.h)*.008),0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle="white";ctx.stroke();}for(const [i,z] of (r.zones||[]).entries()){const p=pts[z.index];if(!p)continue;ctx.font=`bold ${16/scale}px Arial`;ctx.lineWidth=4/scale;ctx.strokeStyle="white";ctx.fillStyle="#111827";ctx.strokeText(String(i+1),p.x+8/scale,p.y-8/scale);ctx.fillText(String(i+1),p.x+8/scale,p.y-8/scale);}}ctx.restore();
+ const doc=await PDFDocument.create(),page=doc.addPage([842,595]),font=await doc.embedFont(StandardFonts.Helvetica),bold=await doc.embedFont(StandardFonts.HelveticaBold),safe=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\x20-\x7e]/g," ");
+ page.drawRectangle({x:0,y:532,width:842,height:63,color:rgb(.06,.11,.21)});page.drawText("BLASTMAPGPS | RUTAS DE EVACUACIÓN / VERIFICACIÓN",{x:25,y:568,size:16,font:bold,color:rgb(1,1,1)});page.drawText(safe(selected.length===1?r.name:selected.length+" rutas seleccionadas").slice(0,100),{x:25,y:546,size:12,font,color:rgb(1,1,1)});
+ const png=await doc.embedPng(c.toDataURL("image/png"));const fac=Math.min(790/png.width,440/png.height);page.drawImage(png,{x:(842-png.width*fac)/2,y:75+(440-png.height*fac)/2,width:png.width*fac,height:png.height*fac});
+ page.drawText("Inicio: verde   |   Fin: rojo   |   Rutas: "+selected.length,{x:25,y:50,size:10,font});page.drawText("Vista: "+(fit?"Ajustada a las rutas":"Plano completo"),{x:25,y:33,size:9,font});page.drawText("Referencia visual - verificar en campo.",{x:25,y:16,size:8,font});
+ for(const r of selected){const zones=r.zones||[];for(let offset=0;offset<Math.max(1,zones.length);offset+=20){const zp=doc.addPage([842,595]);zp.drawText(safe(r.name).slice(0,75),{x:25,y:560,size:16,font:bold});zp.drawText("Origen: "+(r.simulated?"Trazado manual":"Registro GPS")+" | Distancia aprox.: "+(routeLength(r.points)/1000).toFixed(2)+" km",{x:25,y:535,size:11,font});const col=routeColor(r);if(/^#[0-9a-f]{6}$/i.test(col))zp.drawRectangle({x:25,y:515,width:65,height:6,color:rgb(...hexRgb(col))});zp.drawText("Vias y zonas identificadas",{x:25,y:490,size:12,font:bold});zones.slice(offset,offset+20).forEach((z,i)=>zp.drawText((offset+i+1)+". "+safe(z.name).slice(0,100),{x:30,y:465-i*21,size:12,font}));}}
+ const blob=new Blob([await doc.save()],{type:"application/pdf"}),fileName="BlastMapGPS_"+(selected.length===1?r.name:selected.map(r=>r.name).join(" + ")).replace(/[<>:"/\\|?*\x00-\x1f]/g,"_").slice(0,180)+".pdf";
+ if(action==="share"&&navigator.share){const file=new File([blob],fileName,{type:"application/pdf"});try{if(!navigator.canShare||navigator.canShare({files:[file]})){await navigator.share({files:[file],title:selected.length===1?r.name:"Rutas seleccionadas"});return;}}catch(e){if(e.name==="AbortError")return;}}
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=fileName;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+$("routePdfDownload").onclick=()=>routeExport("download").catch(e=>{console.error(e);alert("Error al crear PDF: "+e.message)});
+$("routePdfShare").onclick=()=>routeExport("share").catch(e=>{console.error(e);alert("Error al compartir PDF: "+e.message)});
+routeLoad();
+
 renderAreasList();updateValidity();updateSidebarSummaries();
+(()=>{
+const g=id=>document.getElementById(id), dlg=g('ganttDialog');let owner='',key='',rows=[],days=[],states={},file=null,meta='',busy=false;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let selected='green', tajo='', updated='', updater='', catalog={};
+let channel=null, refreshVersion=0;
+const check=r=>{if(r.error)throw r.error;return r.data};
+const iso=d=>{const t=dateOf(d);if(!t)throw Error('Fecha no reconocida: '+d);return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
+async function loadCatalog(){const who=owner,version=++refreshVersion;if(!who)return;try{const records=check(await supabase.from('drilling_gantt').select('*'));let evaluations=[];for(let i=0;;i+=500){const part=check(await supabase.from('drilling_gantt_evaluations').select('*').order('id').range(i,i+499));evaluations.push(...part);if(part.length<500)break}if(who!==owner||version!==refreshVersion)return;const next={};for(const v of records){const data=v.gantt_data||{};if(!Array.isArray(data.rows)||!Array.isArray(data.days))continue;next[v.id]={rows:data.rows,days:data.days,dates:data.dates||{},states:{},tajo:v.tajo,meta:v.file_name,path:v.storage_path,updated:new Date(v.updated_at).toLocaleString('es-CO'),stamp:v.updated_at,updater:v.updated_by}}for(const e of evaluations){const v=next[e.gantt_id];if(!v)continue;const d=v.days.find(d=>(v.dates[d]||iso(d))===e.activity_date);if(!d)continue;(v.states[e.activity_key]??={})[d]=({on_time:'green',delayed:'red',pending:'none'})[e.status];if(e.updated_at>=v.stamp){v.stamp=e.updated_at;v.updated=new Date(e.updated_at).toLocaleString('es-CO');v.updater=e.updated_by}}// Resolve only the names of the latest GANTT editors; never display raw UUIDs.
+const ids=[...new Set(Object.values(next).map(v=>v.updater).filter(Boolean))];
+const names=new Map();
+if(currentProfile?.id===who&&currentProfile.full_name)names.set(who,currentProfile.full_name);
+if(ids.length){try{const {data,error}=await supabase.rpc('gantt_editor_names',{editor_ids:ids});if(!error){for(const p of data||[])if(p.full_name)names.set(p.id,p.full_name)}else{const r=await supabase.from('profiles').select('id,full_name').in('id',ids);if(!r.error)for(const p of r.data||[])if(p.full_name)names.set(p.id,p.full_name)}}catch(e){console.warn('GANTT: nombres no disponibles',e)}}
+if(who!==owner||version!==refreshVersion)return;
+for(const v of Object.values(next))v.updaterName=names.get(v.updater)|| (v.updater?'Usuario sin nombre disponible':'—');
+catalog=next;renderCatalog();if(dlg.open&&key){if(!catalog[key]){dlg.close();key=''}else{const v=catalog[key];states=v.states;updated=v.updated;updater=v.updaterName;draw(true)}}g('ganttCatalogMessage').textContent='GANTT sincronizado.'}catch(e){if(who===owner)g('ganttCatalogMessage').textContent='Error de sincronización: '+e.message}}
+async function pdfStore(id){const v=catalog[id];if(!v)throw Error('GANTT no disponible');const blob=check(await supabase.storage.from('drilling-gantt').download(v.path));return new File([blob],v.meta,{type:'application/pdf'})}
+function renderCatalog(){const box=g('ganttCatalog');const opened=new Set([...box.querySelectorAll('details[open]')].map(x=>x.dataset.id));box.innerHTML='';for(const [id,v] of Object.entries(catalog).sort((a,b)=>a[1].tajo.localeCompare(b[1].tajo))){const el=document.createElement('details');el.className='cloud-operation-card';el.dataset.id=id;el.open=opened.has(id);const groups={green:[],red:[],none:[]};for(const r of v.rows){const marks=v.days.map(d=>({d,t:dateOf(v.dates?.[d]||d)})).filter(x=>x.t&&x.t<=today()).sort((a,b)=>a.t-b.t).map(x=>v.states[r.id]?.[x.d]).filter(x=>x==='green'||x==='red');groups[marks.at(-1)||'none'].push(r.id)}el.innerHTML=`<summary><span class="cloud-operation-title">⛏️ ${esc(v.tajo)}</span><span class="cloud-tajo-chevron">⌄</span></summary><div class="cloud-tajo-content"><div class="cloud-operation-sequences">${[['green','Al día','#4ade80'],['red','Atrasadas','#f87171'],['none','Sin evaluar','#cbd5e1']].map(([k,l,c])=>`<div style="color:${c};overflow-wrap:anywhere"><b>${l} (${groups[k].length}):</b> ${groups[k].map(esc).join(', ')||'Ninguna'}</div>`).join('')}</div><div class="cloud-operation-sub">Datos de actualización: ${esc(v.updated||'—')}<br>Actualizado por: ${esc(v.updaterName||'—')}</div><div class="cloud-operation-actions two"><button class="blue">📊 Abrir GANTT</button><button class="red">Eliminar</button></div></div>`;const [open,del]=el.querySelectorAll('button');open.onclick=async()=>{if(busy)return;key=id;rows=v.rows;days=v.days;states=v.states;tajo=v.tajo;updated=v.updated;updater=v.updaterName;meta=v.meta;file=null;g('ganttInfo').textContent=meta;g('ganttMessage').textContent='';draw();dlg.showModal();try{const f=await pdfStore(id);if(key===id)file=f}catch(e){g('ganttMessage').textContent='PDF original no disponible: '+e.message}};del.hidden=!isAdmin();del.onclick=async()=>{if(!isAdmin()||busy)return;if(!confirm('¿Eliminar '+v.tajo+' para todos los usuarios?'))return;busy=true;try{check(await supabase.from('drilling_gantt').delete().eq('id',id).select('id').single());check(await supabase.storage.from('drilling-gantt').remove([v.path]));await loadCatalog()}catch(e){g('ganttCatalogMessage').textContent='Error al eliminar: '+e.message;await loadCatalog()}finally{busy=false}};box.append(el)}if(!box.children.length)box.textContent='No hay GANTT registrados.'}
+function syncOwner(){const id=currentAuthUser&&currentProfile?.account_status==='active'?currentAuthUser.id:'';if(id!==owner){if(channel)supabase.removeChannel(channel);channel=null;owner=id;catalog={};renderCatalog();if(id){channel=supabase.channel('gantt-shared-'+id).on('postgres_changes',{event:'*',schema:'public',table:'drilling_gantt'},()=>loadCatalog()).on('postgres_changes',{event:'*',schema:'public',table:'drilling_gantt_evaluations'},()=>loadCatalog()).subscribe(status=>{if(status==='SUBSCRIBED')loadCatalog();else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')g('ganttCatalogMessage').textContent='Realtime desconectado; vuelve a abrir GANTT.'});loadCatalog()}}return !!id}
+
+const cell=(r,d)=>states[r.id]?.[d]||'none';
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const dateOf=d=>{if(catalog[key]?.dates?.[d])d=catalog[key].dates[d];let m=String(d).match(/^(\d{4})-(\d{2})-(\d{2})$/);if(m)return new Date(+m[1],+m[2]-1,+m[3]);m=String(d).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)return new Date(+m[3],+m[2]-1,+m[1]);m=String(d).match(/^(\d{1,2})[-/]([a-z]{3})$/i);if(!m)return null;const mo=['jan ene','feb','mar','apr abr','may','jun','jul','aug ago','sep set','oct','nov','dec dic'].findIndex(v=>v.split(' ').includes(m[2].toLowerCase()));if(mo<0)return null;const now=today(),year=now.getFullYear();const candidates=[year-1,year,year+1].map(y=>new Date(y,mo,+m[1]));return candidates.sort((a,b)=>Math.abs(a-now)-Math.abs(b-now))[0]};
+const elapsed=()=>days.map(d=>({d,t:dateOf(d)})).filter(v=>v.t&&v.t<=today()).sort((a,b)=>a.t-b.t).map(v=>v.d);
+const status=r=>{const a=elapsed().map(d=>cell(r,d)).filter(v=>v==='red'||v==='green');return a.at(-1)||'none'}, label=s=>({green:'Al día',red:'Atraso',none:'Sin evaluar'}[s]);
+async function save(r,d){if(!key||busy||!syncOwner())return;busy=true;const id=key,who=owner,mode=selected;try{g('ganttMessage').textContent='Guardando evaluación…';const v=catalog[id];if(!v)throw Error('GANTT no disponible; vuelve a abrirlo.');const activity_date=v.dates[d]||iso(d);const saved=check(await supabase.from('drilling_gantt_evaluations').upsert({gantt_id:id,activity_key:r.id,activity_date,status:({green:'on_time',red:'delayed',none:'pending'})[mode],updated_by:who,updated_at:new Date().toISOString()},{onConflict:'gantt_id,activity_key,activity_date'}).select('activity_key,activity_date,status').single());if(owner!==who||key!==id)return;refreshVersion++;const mark=({on_time:'green',delayed:'red',pending:'none'})[saved.status];(states[r.id]??={})[d]=mark;draw(true);g('ganttMessage').textContent='Evaluación guardada en Supabase.';await loadCatalog()}catch(e){if(owner===who&&key===id)g('ganttMessage').textContent='No se pudo guardar: '+e.message}finally{busy=false}}
+g('gsTajo').readOnly=true;
+const lateDays=r=>elapsed().filter(d=>cell(r,d)==='red');
+const lateDates=r=>{const groups=[];for(const d of lateDays(r)){const m=String(d).match(/^(\d+)[- /](.+)$/);if(!m){groups.push({month:'',nums:[d]});continue}const last=groups[groups.length-1];if(last&&last.month===m[2])last.nums.push(m[1]);else groups.push({month:m[2],nums:[m[1]]})}return groups.map(v=>v.nums.join(', ')+(v.month?' '+v.month+'.':'')).join(' · ')};
+const lateCount=r=>{const n=lateDays(r).length;return n+(n===1?' día de atraso':' días de atraso')};
+const recovered=r=>status(r)==='green'&&lateDays(r).length>0;
+const recoveryDate=r=>{const ds=elapsed(),last=ds.findLastIndex(d=>cell(r,d)==='red');return ds.slice(last+1).find(d=>cell(r,d)==='green')||'—'};
+const totalLate=()=>rows.reduce((n,r)=>n+lateDays(r).length,0);
+const groupHtml=(title,list,rec)=>`<h3>${title} (${list.length})</h3><div style="background:#1e293b;border-radius:9px;padding:10px">${list.map(r=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #334155"><span style="color:${rec?'#4ade80':'#f87171'}">● ${esc(r.id)}${rec?`<br><small>Al día desde: ${esc(recoveryDate(r))}</small>`:''}</span><span style="color:#cbd5e1;text-align:right">${esc(lateDates(r))} · <b style="color:${rec?'#fbbf24':'#f87171'}">${esc(lateCount(r))}</b></span></div>`).join('')||'Ninguna'}</div>`;
+function draw(preserveScroll=false){const previousScroll=g('gaSimple').querySelector('.gs-scroll');const scrollPosition=preserveScroll?{top:previousScroll?.scrollTop||0,left:previousScroll?.scrollLeft||0,dialogTop:dlg.scrollTop,dialogLeft:dlg.scrollLeft}:null;const message=g("ganttMessage");const n=rows.length,a=rows.filter(r=>status(r)==='green').length,b=rows.filter(r=>status(r)==='red').length;g('gsTajo').value=tajo;g('gaSimple').innerHTML=`<div class="gs-kpis">${[['Programadas',n,'#93c5fd'],['Al día',a,'#4ade80'],['En atraso',b,'#f87171'],['Sin evaluar',n-a-b,'#cbd5e1']].map(([l,v,c])=>`<div><b style="color:${c}">${v}</b><small>${l}</small></div>`).join('')}</div><div style="margin:16px 0 20px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px"><b>Al día entre evaluadas</b><b style="color:#4ade80;font-size:22px">${a+b?Math.round(100*a/(a+b))+' %':'—'}</b></div><div role="img" aria-label="${a} al día, ${b} en atraso" style="display:flex;height:12px;border-radius:999px;overflow:hidden;background:#334155"><div style="background:#22c55e;width:${a+b?100*a/(a+b):0}%"></div><div style="background:#ef4444;width:${a+b?100*b/(a+b):0}%"></div></div></div><div class="gs-kpis"><div><b style="color:#4ade80">${rows.filter(recovered).length}</b><small>Voladuras recuperadas</small></div><div><b style="color:#fbbf24">${totalLate()}</b><small>Días de atraso acumulados</small></div></div><div class="gs-actions">${['green','red','none'].map(v=>`<button data-mode="${v}" class="${v}" style="${selected===v?'outline:2px solid white':''}">${v==='none'?'Editar':label(v)}</button>`).join('')}</div><div class="gs-scroll"><table class="gs-table"><thead><tr><th>Voladura</th>${days.map(d=>`<th>${esc(d)}</th>`).join('')}<th>Estado</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><th>${esc(r.id)}</th>${days.map((d,j)=>`<td style="padding:0"><button data-i="${i}" data-j="${j}" class="gs-${cell(r,d)}" style="margin:0;border:0;border-radius:0;min-height:38px;color:${r.redDays?.includes(d)?"#dc0000":"#172033"};${r.redDays?.includes(d)?"text-shadow:0 0 2px white,0 0 2px white;":""}background:${cell(r,d)==='green'?'#4ade80':cell(r,d)==='red'?'#ef4444':'transparent'}" aria-label="${esc(r.id+' '+d+' '+label(cell(r,d)))}">${r.days.includes(d)?esc(r.id):''}</button></td>`).join('')}<td>${label(status(r))}${recovered(r)?' · Recuperada':''}</td></tr>`).join('')}</tbody></table></div><p class="small">Sin fecha detectada: ${rows.filter(r=>!r.days.length).map(r=>esc(r.id)).join(', ')||'ninguna'}.</p>${groupHtml('Voladuras con atraso activo',rows.filter(r=>status(r)==='red'),false)}${groupHtml('Voladuras recuperadas',rows.filter(recovered),true)}`;g('gaSimple').querySelector('.gs-actions').after(message);g('gaSimple').querySelectorAll('[data-mode]').forEach(el=>el.onclick=()=>{selected=el.dataset.mode;draw(true)});g('gaSimple').querySelectorAll('[data-i]').forEach(el=>el.onclick=()=>{const r=rows[+el.dataset.i],d=days[+el.dataset.j];save(r,d)});if(scrollPosition){const nextScroll=g('gaSimple').querySelector('.gs-scroll');if(nextScroll){nextScroll.scrollTop=scrollPosition.top;nextScroll.scrollLeft=scrollPosition.left}dlg.scrollTop=scrollPosition.dialogTop;dlg.scrollLeft=scrollPosition.dialogLeft}}
+async function scan(doc){const map=new Map(),all=new Set();for(let p=1;p<=doc.numPages;p++){const page=await doc.getPage(p),v=page.getViewport({scale:1}),t=await page.getTextContent();const cv=document.createElement("canvas"),rv=page.getViewport({scale:2});cv.width=Math.ceil(rv.width);cv.height=Math.ceil(rv.height);const cx=cv.getContext("2d",{willReadFrequently:true});await page.render({canvasContext:cx,viewport:rv}).promise;function redText(x,y,w,h){const l=Math.max(0,Math.floor(x*2)),top=Math.max(0,Math.floor((y-h)*2)),right=Math.min(cv.width,Math.ceil((x+w)*2)),bottom=Math.min(cv.height,Math.ceil((y+h*.15)*2));if(right<=l||bottom<=top)return false;const a=cx.getImageData(l,top,right-l,bottom-top).data;let red=0,dark=0;for(let k=0;k<a.length;k+=4){const [r,g,b]=[a[k],a[k+1],a[k+2]];if(r>g+45&&r>b+45&&g<170&&b<170)red++;else if(Math.max(r,g,b)<145)dark++}return red>=5&&red>dark;}const items=t.items.filter(i=>i.str?.trim()).map(i=>{const q=v.convertToViewportPoint(i.transform[4],i.transform[5]);return {s:i.str.trim(),x:q[0],y:q[1],w:i.width||0,h:i.height||5,red:redText(q[0],q[1],i.width||0,i.height||5)}});const heads=items.filter(i=>/^(block|voladura|bloque)$/i.test(i.s));for(const h of heads){const dates=items.filter(i=>i.x>h.x&&Math.abs(i.y-h.y)<h.h*5&&/^(?:\d{1,2}[-/][A-Za-z]{3}|\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{4})$/.test(i.s));if(!dates.length)continue;const best=dates.reduce((a,b)=>Math.abs(a.y-h.y)<Math.abs(b.y-h.y)?a:b);const cols=dates.filter(i=>Math.abs(i.y-best.y)<Math.max(2,best.h*.6)).sort((a,b)=>a.x-b.x);cols.forEach(c=>all.add(c.s));const end=heads.find(z=>z.y>h.y)?.y||Infinity;for(const i of items.filter(i=>i.y>h.y&&i.y<end&&Math.abs((i.x+i.w/2)-(h.x+h.w/2))<Math.max(18,h.w*1.5)&&/^[A-Z]{1,4}\d{2,6}[A-Z]{0,3}$/i.test(i.s))){const id=i.s.toUpperCase();if(!map.has(id))map.set(id,{id,days:[],redDays:[]});const r=map.get(id);for(const j of items.filter(j=>Math.abs(j.y-i.y)<Math.max(2,i.h*.65)&&j.x>cols[0].x-20&&(j.s.toUpperCase()===id||j.s.toUpperCase().startsWith(id+'-')))){const c=cols.reduce((a,b)=>Math.abs(a.x+a.w/2-j.x-j.w/2)<Math.abs(b.x+b.w/2-j.x-j.w/2)?a:b);if(!r.days.includes(c.s))r.days.push(c.s);if(j.red&&!r.redDays.includes(c.s))r.redDays.push(c.s)}}}}return {rows:[...map.values()],days:[...all]}}
+new MutationObserver(()=>{if(g('authGate').classList.contains('hidden'))syncOwner()}).observe(g('authGate'),{attributes:true,attributeFilter:['class']});g('ganttLocalCard').addEventListener('toggle',()=>{if(syncOwner()&&g('ganttLocalCard').open)loadCatalog()});g('ganttOpen').onclick=()=>{if(!isAdmin()||!syncOwner()||busy)return;g('ganttFile').value='';g('ganttFile').click()};g('ganttClose').onclick=()=>dlg.close();
+g('ganttFile').onchange=async e=>{if(!isAdmin()||busy||!syncOwner())return;const f=e.target.files[0];if(!f)return;busy=true;const who=owner;let path=null,inserted=false;g('ganttFile').disabled=true;try{const doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;let result;try{result=await scan(doc)}finally{await doc.destroy()}if(!result.rows.length||!result.days.length)throw Error('No se reconoció la tabla del PDF');const name=prompt('Nombre del GANTT / tajo',f.name.replace(/\.pdf$/i,''));if(!name?.trim())return;const dates=Object.fromEntries(result.days.map(d=>[d,iso(d)]));if(new Set(Object.values(dates)).size!==result.days.length)throw Error('Fechas duplicadas en el PDF');if(currentAuthUser?.id!==who||!isAdmin())throw Error('Sesión cambiada');const id=crypto.randomUUID();path=id+'.pdf';check(await supabase.storage.from('drilling-gantt').upload(path,f,{contentType:'application/pdf',upsert:false}));check(await supabase.from('drilling_gantt').insert({id,tajo:name.trim(),file_name:f.name,storage_path:path,gantt_data:{...result,dates},created_by:who,updated_by:who}));inserted=true;await loadCatalog();if(owner!==who)return;key=id;rows=result.rows;days=result.days;states=catalog[id]?.states||{};tajo=name.trim();meta=f.name;updated=catalog[id]?.updated||'';file=f;g('ganttInfo').textContent=meta;g('ganttMessage').textContent='PDF publicado. Verifica las fechas y nombres contra el original.';draw();if(!dlg.open)dlg.showModal()}catch(e){if(path&&!inserted&&owner===who)await supabase.storage.from('drilling-gantt').remove([path]);g('ganttCatalogMessage').textContent=e.message;g('ganttMessage').textContent=e.message}finally{busy=false;g('ganttFile').disabled=false}};
+g('gaOriginal').onclick=()=>{if(file){const u=URL.createObjectURL(file);window.open(u,'_blank','noopener');setTimeout(()=>URL.revokeObjectURL(u),60000)}};
+async function report(){if(!rows.length)throw Error('Carga un Gantt reconocido');const pdf=await PDFDocument.create();const n=rows.length,green=rows.filter(r=>status(r)==='green').length,red=rows.filter(r=>status(r)==='red').length;const w=Math.max(1000,220+days.length*92), chunk=35;for(let offset=0;offset<n;offset+=chunk){const part=rows.slice(offset,offset+chunk),c=document.createElement('canvas');c.width=w;c.height=422+part.length*32+(red+rows.filter(recovered).length)*42;const x=c.getContext('2d');const rect=(a,b,d,e,f)=>{x.fillStyle=f;x.fillRect(a,b,d,e)},text=(v,a,b,f='#f8fafc',size=15)=>{x.fillStyle=f;x.font=size+'px Arial';x.fillText(String(v),a,b)};rect(0,0,w,c.height,'#111827');text('BLASTMAPGPS | GANTT',20,32,'#fff',24);text('Tajo: '+(tajo||'Sin indicar'),20,60,'#fff',20);text(meta+' | '+updated,20,83,'#cbd5e1',13);[['Programadas',n,'#93c5fd'],['Al día',green,'#4ade80'],['En atraso',red,'#f87171'],['Sin evaluar',n-green-red,'#cbd5e1']].forEach(([l,v,col],i)=>{const a=20+i*(w-40)/4;rect(a,98,(w-40)/4-8,65,'#1e293b');text(v,a+12,127,col,24);text(l,a+12,150)});text('Recuperadas: '+rows.filter(recovered).length+' | Días de atraso acumulados: '+totalLate(),20,204,'#fbbf24',15);text('Al día entre evaluadas: '+(green+red?Math.round(100*green/(green+red))+'%':'—')+' | Nombre = programada · Verde = al día · Rojo = atraso',20,185);const barW=w-40, evaluated=green+red, greenW=evaluated?barW*green/evaluated:0;x.save();x.beginPath();x.roundRect(20,216,barW,12,6);x.clip();rect(20,216,barW,12,'#334155');if(evaluated){rect(20,216,greenW,12,'#22c55e');rect(20+greenW,216,barW-greenW,12,'#ef4444')}x.restore();const stateX=w-135,cw=(stateX-125)/Math.max(1,days.length);rect(20,252,w-40,32,'#123747');text('Voladura',28,273);days.forEach((d,j)=>text(d,130+j*cw,273,'#fff',12));x.save();x.textAlign='center';text('Estado',(stateX+w-20)/2,273,'#fff',12);x.restore();part.forEach((r,i)=>{const y=284+i*32;rect(20,y,w-40,31,i%2?'#e2e8f0':'#f8fafc');text(r.id,28,y+21,'#172033');days.forEach((d,j)=>{const a=125+j*cw,v=cell(r,d);rect(a,y,cw-1,31,v==='green'?'#4ade80':v==='red'?'#ef4444':i%2?'#e2e8f0':'#f8fafc');text(r.days.includes(d)?r.id:'',a+4,y+20,r.redDays?.includes(d)?'#991b1b':'#172033',12)});rect(stateX,y,1,31,'#aab7c4');x.save();x.textAlign='center';text(label(status(r)),(stateX+w-20)/2,y+(recovered(r)?14:20),'#172033',12);if(recovered(r))text('Recuperada',(stateX+w-20)/2,y+27,'#15803d',11);x.restore()});let y=314+part.length*32;for(const [title,list,rec] of [['Voladuras con atraso activo',rows.filter(r=>status(r)==='red'),false],['Voladuras recuperadas',rows.filter(recovered),true]]){text(title+' ('+list.length+')',20,y,rec?'#4ade80':'#f87171',18);y+=26;for(const r of list){text('● '+r.id,28,y,rec?'#4ade80':'#f87171',15);const detail=lateDates(r)+' · '+lateCount(r);x.font='14px Arial';text(detail,Math.max(145,w-30-x.measureText(detail).width),y,'#cbd5e1',14);if(rec)text('Al día desde: '+recoveryDate(r),28,y+17,'#4ade80',12);y+=42}if(!list.length){text('Ninguna',28,y,'#cbd5e1',13);y+=22}y+=12}const img=await pdf.embedPng(c.toDataURL('image/png'));const p=pdf.addPage([w,c.height]);p.drawImage(img,{x:0,y:0,width:w,height:c.height})}return new File([await pdf.save()],'Gantt_resumen.pdf',{type:'application/pdf'})}function download(f){const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)}g('ganttDownload').onclick=async()=>{try{download(await report())}catch(e){g('ganttMessage').textContent=e.message}};g('ganttShare').onclick=async()=>{try{const f=await report();if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else download(f)}catch(e){g('ganttMessage').textContent=e.message}};new MutationObserver(()=>{if(!g('authGate').classList.contains('hidden')){dlg.close();if(channel)supabase.removeChannel(channel);channel=null;refreshVersion++;owner='';catalog={};renderCatalog();rows=[];days=[];states={};tajo='';updated='';file=null;key='';draw()}}).observe(g('authGate'),{attributes:true,attributeFilter:['class']});
+})();
 </script>
-</body>
+<dialog id="shotWeekDialog" style="width:min(96vw,1200px);max-height:90vh;background:#f8fafc;color:#172033;border:1px solid #aab7c4;border-radius:12px;padding:16px"><h2 id="shotWeekTitle"></h2><div id="shotWeekContent"></div><button onclick="this.closest('dialog').close()">Cerrar</button></dialog><style>#shotWeekDialog .shot-week-table{background:#f8fafc;color:#172033}#shotWeekDialog .shot-week-table th,#shotWeekDialog .shot-week-table td{border:1px solid #aab7c4;text-align:center;padding:7px}#shotWeekDialog .shot-week-table thead th{background:#123747;color:white}#shotWeekDialog .shot-week-table tbody tr:nth-child(even){background:#e2e8f0}#shotWeekDialog .shot-week-table td div{font-weight:700;color:#172033}#shotWeekDialog::backdrop{background:#0009}</style></body>
 </html>
