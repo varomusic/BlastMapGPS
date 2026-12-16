@@ -83,6 +83,13 @@ button.red{background:var(--red)} button.purple{background:var(--purple)}
  border:1px solid #64748b;max-width:96vw;box-shadow:0 5px 18px #0007
 }
 #drawBar button{width:auto;margin:0;white-space:nowrap}
+/* Controles exclusivos de la detección vectorial. */
+#vectorDrawBar{position:absolute;z-index:1100;left:50%;top:62px;transform:translateX(-50%);width:min(88%,490px);background:rgba(15,23,42,.96);padding:10px;border-radius:12px;border:1px solid #64748b;box-shadow:0 5px 18px #0007;color:#fff;font-size:12px;}
+#vectorDrawBar p{margin:0 0 6px;overflow-wrap:anywhere}
+#vectorDrawBar .vector-actions{display:flex;justify-content:center;gap:7px}
+#vectorDrawBar button{width:auto;margin:0;white-space:nowrap}
+body.blast-role-user #vectorDetectControls,body.blast-role-user #vectorDrawBar{display:none!important}
+@media(max-width:900px){#vectorDrawBar{top:54px;width:min(88%,380px)}#vectorDrawBar button{font-size:11px;padding:7px 8px}}
 @media(max-width:900px){
  #drawBar{
   flex-wrap:wrap;
@@ -880,6 +887,7 @@ header>div:last-child{min-width:0}#clock{white-space:nowrap;font-size:12px}
    <label for="newAreaSequence">Secuencia</label>
    <input id="newAreaSequence" type="number" inputmode="numeric" min="1" max="99" step="1" placeholder="" aria-label="Número de secuencia">
    <div id="duplicateAreaWarning" role="alert" aria-live="polite" class="hidden" style="margin-top:7px;padding:9px;border:1px solid #dc2626;border-radius:8px;background:#450a0a;color:#fecaca;font-size:12px"></div>
+  <div id="vectorDetectControls"><button id="vectorDetectBtn" class="blue" type="button" aria-pressed="false" disabled>🔎 Detectar polígono</button></div>
   <button id="startDrawBtn" class="blue">Dibujar área de voladura</button>
   </div>
  </div>
@@ -1108,6 +1116,15 @@ header>div:last-child{min-width:0}#clock{white-space:nowrap;font-size:12px}
   <button id="cancelDrawBtn" class="red">✕ Cancelar</button>
  </div>
 
+ <div id="vectorDrawBar" class="hidden" role="group" aria-label="Detección vectorial">
+  <p id="vectorMessage" role="status" aria-live="polite"></p>
+  <p id="vectorDetails"></p>
+  <div class="vector-actions">
+   <button id="vectorConfirmBtn" class="green" type="button" disabled>✓ Registrar área</button>
+   <button id="vectorCancelBtn" class="red" type="button">✕ Cancelar</button>
+  </div>
+ </div>
+
  <div id="measureBar" class="hidden">
   <button id="undoMeasureBtn">↶ Deshacer punto</button>
   <button id="finishMeasureBtn" class="green">✓ Terminar medición</button>
@@ -1162,6 +1179,8 @@ const SUPABASE_URL="https://ednqrzzphmhdqrbkctzw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_TdlGXkr0NNYEbtonwk_W1g_Y6rnQcqC";
 const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let currentAuthUser=null,currentProfile=null,currentAccessRole=null;
+let vectorReady=null,vectorSession=null;
+const vectorCache=new WeakMap();
 let accessPermissionGranted=false,accessPermissionOwner=null,accessPermissionVersion=0;
 let accessPermissionSuspended=true,accessPermissionPending=null;
 let accessGrantIds=null;
@@ -1411,7 +1430,7 @@ function isAdmin(){return currentAccessRole==="admin"||currentAccessRole==="supe
 function canViewAccessStats(){
  return !accessPermissionSuspended&&!!currentAuthUser&&currentProfile?.account_status==="active"&&accessPermissionOwner===currentAuthUser.id&&accessPermissionGranted===true;
 }
-function setAdminControlState(disabled){["pdfFile","pageNumber","renderScale","renderBtn","mineArea","shift","supervisor","validFrom","validTo","thCaution","thWarning","thCritical","areaName","areaStatus","areaType","newAreaSequence","startDrawBtn","exportSmartBtn"].forEach(id=>{const e=$(id);if(e){e.disabled=disabled;e.classList.toggle("admin-only-disabled",disabled)}})}
+function setAdminControlState(disabled){if(disabled)vectorCancel();["pdfFile","pageNumber","renderScale","renderBtn","mineArea","shift","supervisor","validFrom","validTo","thCaution","thWarning","thCritical","areaName","areaStatus","areaType","newAreaSequence","startDrawBtn","vectorDetectBtn","exportSmartBtn"].forEach(id=>{const e=$(id);if(e){e.disabled=disabled;e.classList.toggle("admin-only-disabled",disabled)}})}
 
 function updateCloudHelpForRole(){ /* Ayuda descriptiva retirada de la interfaz. */ }
 
@@ -1752,7 +1771,7 @@ $("forgotPasswordBtn").onclick=async()=>{const email=($("authEmail").value||$("r
 $("saveRecoveryPasswordBtn").onclick=async()=>{const p1=$("recoveryPassword").value,p2=$("recoveryPassword2").value;if(!validPassword(p1))return recoveryMsg("La contraseña no cumple los requisitos de seguridad.","warn");if(p1!==p2)return recoveryMsg("Las contraseñas no coinciden.","warn");$("saveRecoveryPasswordBtn").disabled=true;$("saveRecoveryPasswordBtn").textContent="Guardando…";try{const {error}=await supabase.auth.updateUser({password:p1});if(error)throw error;recoveryMsg("Contraseña actualizada correctamente.","ok");setTimeout(async()=>{await resolveAuthState()},900)}catch(e){recoveryMsg(e?.message||"No fue posible actualizar la contraseña.","bad")}finally{$("saveRecoveryPasswordBtn").disabled=false;$("saveRecoveryPasswordBtn").textContent="Guardar nueva contraseña"}};
 async function logoutCurrentSession(){resetAccessPermission();try{await supabase.auth.signOut({scope:"local"})}finally{location.reload()}}
 $("logoutBtn").onclick=logoutCurrentSession;$("pendingLogoutBtn").onclick=logoutCurrentSession;$("blockedLogoutBtn").onclick=logoutCurrentSession;
-supabase.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){resetAccessPermission();currentAuthUser=session?.user||null;showRecoveryPanel();return}if(event==="SIGNED_OUT"){resetAccessPermission();accessGrantIds=null;accessRecordedUser=null;currentAuthUser=currentProfile=currentAccessRole=null;geofenceOwnerId=null;geofencePoints=[];routeOwner=null;routeItems=[];routeDraft=null;routeRecording=false;localSketchOwner=null;localSketchPlan=null;savedMapPoints=[];localSketches=[];localSketchStop();clearSavedPointMarkers();localSketchLayers.forEach(l=>map.removeLayer(l));localSketchLayers=[];geofenceStopCapture();geofenceRender();showAuthForms()}});
+supabase.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){resetAccessPermission();currentAuthUser=session?.user||null;showRecoveryPanel();return}if(event==="SIGNED_OUT"){vectorCancel();resetAccessPermission();accessGrantIds=null;accessRecordedUser=null;currentAuthUser=currentProfile=currentAccessRole=null;geofenceOwnerId=null;geofencePoints=[];routeOwner=null;routeItems=[];routeDraft=null;routeRecording=false;localSketchOwner=null;localSketchPlan=null;savedMapPoints=[];localSketches=[];localSketchStop();clearSavedPointMarkers();localSketchLayers.forEach(l=>map.removeLayer(l));localSketchLayers=[];geofenceStopCapture();geofenceRender();showAuthForms()}});
 const recoveryCallback=location.hash.includes("type=recovery")||location.search.includes("type=recovery");setTimeout(()=>{if(!recoveryCallback)resolveAuthState()},250);
 
 
@@ -1973,6 +1992,7 @@ function applyLanguage(){
   [...$("areaType").options].forEach((o,i)=>o.text=i===0?tr("conventional"):i===1?tr("contour"):tr("other"));
  }
  setText("#startDrawBtn","newArea");
+ vectorSyncLanguage();
  const areaHelp=$("#startDrawBtn")?.nextElementSibling;if(areaHelp)areaHelp.textContent=tr("areaHelp");
 
  // GPS
@@ -2393,6 +2413,7 @@ async function readSmartData(bytes){
 // HD visual: render only the visible PDF region, without changing map coordinates.
 let hdPage=null,hdDoc=null,hdLayer=null,hdCanvas=null,hdTask=null,hdTimer=null,hdEpoch=0,hdBusy=false,hdRegion=null,hdMoving=false;
 function hdReset(){
+ vectorCancel();vectorReady=null;
  ++hdEpoch;clearTimeout(hdTimer);hdPage=null;hdDoc=null;hdRegion=null;hdMoving=false;
  if(hdTask)hdTask.cancel();
  if(hdLayer){map.removeLayer(hdLayer);hdLayer=null;}
@@ -2470,9 +2491,10 @@ map.getContainer().addEventListener('touchcancel',hdSchedule,{passive:true});
 
 $("renderBtn").addEventListener("click",async()=>{if(!pdfJsDoc)return renderPdf();await renderPdf();requestAnimationFrame(()=>focusMobileMap());});
 
-async function renderPdf(){
+async function renderPdf(vectorDeferReady=false){
  if(!pdfJsDoc)return alert("Selecciona un PDF.");
  hdReset();
+ const vectorRenderDoc=pdfJsDoc;
  const n=Number($("pageNumber").value);
  renderScale=Number($("renderScale").value);
  const p=await pdfJsDoc.getPage(n);
@@ -2549,6 +2571,7 @@ async function renderPdf(){
  const s2=document.querySelector('.sidebar-section[data-section="2"]');
  setSectionOpen(s1,false);
  // No desplegar paneles automáticamente al cargar un plano.
+ if(!vectorDeferReady&&vectorRenderDoc===pdfJsDoc)vectorMarkReady();
 }
 
 function pdfResolve(doc,obj){
@@ -3487,6 +3510,322 @@ function newAreaSequenceNumber(){
  }
  return Number(raw);
 }
+/* Detección vectorial: solo contornos cerrados de capas de voladuras.
+   Coordenadas normalizadas al viewport PDF de escala 1; no infiere estados. */
+function vectorMultiply(a,b){
+ return [a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
+}
+function vectorTransform(m,x,y){return [m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];}
+function vectorLayerName(name){
+ const n=String(name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+ // Los GeoPDF recientes pueden omitir por completo el sufijo -Polyline.
+ // Admitir solo la capa base Voladuras (con fecha opcional) o una capa de
+ // ese mismo nombre con sufijo geométrico explícito; no capas de etiquetas.
+ const base=/^voladuras?(?:[\s_-]*(?:\d{6,8}|\d{2}[-_]\d{2}[-_]\d{4}|\d{4}[-_]\d{2}[-_]\d{2}))?$/.test(n.trim());
+ return base||(/voladuras?/.test(n)&&/(polyline|polygon|polilinea|poligono|linea|contorno)/.test(n)&&!/(annotat|anotac|text|label|rotul)/.test(n));
+}
+function vectorDistance(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1]);}
+function vectorRing(points,closed,width,height){
+ if(points.length<3||points.length>513)return null;
+ if(points.some(p=>p.some(v=>!Number.isFinite(v))||p[0]<-.03||p[1]<-.03||p[0]>width+.03||p[1]>height+.03))return null;
+ const ring=points.filter((p,i)=>!i||vectorDistance(p,points[i-1])>.003);
+ if(ring.length>2&&vectorDistance(ring[0],ring[ring.length-1])<=.03){ring.pop();closed=true;}
+ if(!closed||ring.length<3||ring.length>512)return null;
+ let area=0;
+ for(let i=0;i<ring.length;i++){const a=ring[i],b=ring[(i+1)%ring.length];area+=a[0]*b[1]-b[0]*a[1];}
+ if(Math.abs(area)<.1)return null;
+ const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ const on=(a,b,c)=>Math.abs(cross(a,b,c))<1e-7&&c[0]>=Math.min(a[0],b[0])-1e-7&&c[0]<=Math.max(a[0],b[0])+1e-7&&c[1]>=Math.min(a[1],b[1])-1e-7&&c[1]<=Math.max(a[1],b[1])+1e-7;
+ const intersects=(a,b,c,d)=>{
+  const x=cross(a,b,c),y=cross(a,b,d),z=cross(c,d,a),w=cross(c,d,b);
+  return (x*y<0&&z*w<0)||on(a,b,c)||on(a,b,d)||on(c,d,a)||on(c,d,b);
+ };
+ for(let i=0;i<ring.length;i++)for(let j=i+2;j<ring.length;j++){
+  if(i===0&&j===ring.length-1)continue;
+  if(intersects(ring[i],ring[(i+1)%ring.length],ring[j],ring[(j+1)%ring.length]))return null;
+ }
+ return ring;
+}
+function vectorRingKey(ring){
+ const tokens=ring.map(p=>p.map(x=>Math.round(x*100)).join(","));
+ let best=null;
+ for(const a of [tokens,tokens.slice().reverse()]){
+  for(let i=0;i<a.length;i++){
+   const key=a.slice(i).concat(a.slice(0,i)).join(";");
+   if(best===null||key<best)best=key;
+  }
+ }
+ return best;
+}
+function vectorContains(ring,x,y,boundary=.03){
+ let inside=false;
+ for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+  const a=ring[j],b=ring[i],dx=b[0]-a[0],dy=b[1]-a[1],d=dx*dx+dy*dy;
+  const t=d?Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/d)):0;
+  if(Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)<=boundary)return 0;
+  if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])inside=!inside;
+ }
+ return inside?1:-1;
+}
+function vectorReadPath(args,m,OPS,compact){
+ const pts=[];let closed=false,valid=true,moves=0;
+ const add=(x,y)=>pts.push(vectorTransform(m,x,y));
+ function op(code,values,k){
+  if(code===OPS.moveTo){if(++moves!==1||closed)valid=false;add(values[k],values[k+1]);return 2;}
+  if(code===OPS.lineTo){if(moves!==1||closed)valid=false;add(values[k],values[k+1]);return 2;}
+  if(code===OPS.closePath){if(moves!==1||closed)valid=false;closed=true;return 0;}
+  if(code===OPS.rectangle){
+   if(++moves!==1||closed)valid=false;
+   const [x,y,w,h]=Array.from(values).slice(k,k+4);add(x,y);add(x+w,y);add(x+w,y+h);add(x,y+h);closed=true;return 4;
+  }
+  valid=false;return -1;
+ }
+ if(compact){
+  const a=args[1]?.[0];if(!a||!ArrayBuffer.isView(a)||a.length>4096)return null;
+  const codes=[OPS.moveTo,OPS.lineTo,OPS.curveTo,-1,OPS.closePath];
+  for(let i=0;i<a.length;){const n=op(codes[a[i++]],a,i);if(n<0)return null;i+=n;}
+ }else{
+  const commands=args[0],coords=args[1];if(!commands||!coords||commands.length>1024||coords.length>4096)return null;
+  let pos=0;for(const code of commands){const n=op(code,coords,pos);if(n<0)return null;pos+=n;}
+  if(pos!==coords.length)return null;
+ }
+ return valid?{pts,closed}:null;
+}
+async function vectorExtract(doc,page,OPS,shouldContinue=()=>true){
+ const view=page.getViewport({scale:1}),cfg=await doc.getOptionalContentConfig({intent:"display"});
+ const list=await page.getOperatorList({intent:"display"});
+ const stack=[],marked=[],unique=new Map();
+ let ctm=[1,0,0,1,0,0],pending=null,annotation=0,layersSeen=new Set();
+ const saves=new Set([OPS.save,OPS.beginGroup,OPS.paintFormXObjectBegin]);
+ const restores=new Set([OPS.restore,OPS.endGroup,OPS.paintFormXObjectEnd]);
+ const paints=new Set([OPS.stroke,OPS.closeStroke,OPS.fill,OPS.eoFill,OPS.fillStroke,OPS.eoFillStroke,OPS.closeFillStroke,OPS.closeEOFillStroke,OPS.endPath].filter(Number.isFinite));
+ const strokePaints=new Set([OPS.stroke,OPS.closeStroke,OPS.fillStroke,OPS.eoFillStroke,OPS.closeFillStroke,OPS.closeEOFillStroke].filter(Number.isFinite));
+ const closes=new Set([OPS.closeStroke,OPS.closeFillStroke,OPS.closeEOFillStroke]);
+ function target(){
+  if(annotation||marked.some(x=>x.hidden))return null;
+  for(let i=marked.length-1;i>=0;i--)if(marked[i].oc)return marked[i].layer;
+  return null;
+ }
+ function commit(p,paint){
+  if(!p||!strokePaints.has(paint)||!p.layer)return;
+  const ring=vectorRing(p.pts,p.closed||closes.has(paint),view.width,view.height);
+  if(!ring)return;
+  const key=vectorRingKey(ring);if(!unique.has(key)){
+   if(unique.size>=3000)throw new Error("excessive vector geometry");
+   unique.set(key,{ring,layer:p.layer,label:""});
+  }
+ }
+ for(let i=0;i<list.fnArray.length;i++){
+  if(i%4096===0){if(!shouldContinue())throw new Error("Vector detection canceled");if(i)await new Promise(resolve=>setTimeout(resolve,0));}
+  const fn=list.fnArray[i],a=list.argsArray[i]||[];
+  if(fn===OPS.beginAnnotation){annotation++;pending=null;continue;}
+  if(fn===OPS.endAnnotation){annotation=Math.max(0,annotation-1);pending=null;continue;}
+  if(annotation)continue;
+  if(saves.has(fn)){stack.push(ctm);if(fn===OPS.paintFormXObjectBegin&&a[0]?.length===6)ctm=vectorMultiply(ctm,a[0]);continue;}
+  if(restores.has(fn)){if(stack.length)ctm=stack.pop();pending=null;continue;}
+  if(fn===OPS.transform){ctm=vectorMultiply(ctm,a);continue;}
+  if(fn===OPS.beginMarkedContentProps){
+   const oc=a[0]==="OC",obj=a[1],id=obj?.id??(typeof obj==="string"?obj:null),g=oc&&id?cfg.getGroup(id):null;
+   const name=g?.name||"";
+   let hidden=false;if(oc){try{hidden=cfg.isVisible(obj)===false;}catch{hidden=true;}}
+   const layer=!hidden&&vectorLayerName(name)?name:null;
+   if(layer)layersSeen.add(layer);
+   marked.push({oc,layer,hidden});continue;
+  }
+  if(fn===OPS.beginMarkedContent){marked.push({oc:false,layer:null,hidden:false});continue;}
+  if(fn===OPS.endMarkedContent){marked.pop();continue;}
+  if(fn===OPS.constructPath){
+   const layer=target(),compact=typeof a[0]==="number";
+   if(!layer){pending=null;continue;}
+   const p=vectorReadPath(a,vectorMultiply(view.transform,ctm),OPS,compact);
+   if(compact){commit(p?{...p,layer}:null,a[0]);pending=null;}
+   else{pending=p&&!pending?{...p,layer}: {invalid:true};}
+   continue;
+  }
+  if(fn===OPS.clip||fn===OPS.eoClip){pending=null;continue;}
+  if(paints.has(fn)){if(pending&&!pending.invalid&&target()===pending.layer)commit(pending,fn);pending=null;}
+ }
+ const candidates=[...unique.values()];
+ if(candidates.length){
+  try{
+   const content=await page.getTextContent(),labels=[];
+   for(const item of content.items){
+    const name=String(item.str||"").trim().replace(/\s+/g," ");
+    if(!/^[A-Z]{1,5}\s*[-_]?\s*\d{2,5}(?:\s*[+-]\s*\d+)?$/i.test(name)||!item.transform)continue;
+    const [a,b,c,d,e,f]=item.transform,h=Math.hypot(c,d),w=Math.hypot(a,b);
+    if(!w||!h)continue;
+    const p=vectorTransform(view.transform,e+a/w*item.width/2+c/h*item.height*.4,f+b/w*item.width/2+d/h*item.height*.4);
+    labels.push({name,p});
+   }
+   for(const candidate of candidates){
+    const matches=[...new Set(labels.filter(l=>vectorContains(candidate.ring,...l.p)===1).map(l=>l.name))];
+    if(matches.length===1)candidate.label=matches[0];
+   }
+  }catch(e){console.warn("Vector labels unavailable",e);}
+ }
+ return {candidates,layersSeen:[...layersSeen]};
+}
+
+/* Integración aislada: la propuesta no modifica areas ni activa publicaciones.
+   Al confirmar, utiliza exactamente el registro existente finishArea(). */
+function vectorText(es,en){return appLang==="en"?en:es;}
+function vectorAllowed(){return isAdmin()&&!!currentAuthUser&&currentProfile?.account_status==="active";}
+function vectorOtherTool(){return !!(currentDraw||localSketchDraft||simulateMode||geofenceCaptureMode||pointCaptureMode||measureMode||deletingVerticesFor||(routeRecording&&routeDraft?.simulated));}
+function vectorMarkReady(){
+ if(hdPage&&hdDoc===pdfJsDoc&&imageLayer&&affine&&Number.isFinite(renderScale)&&renderScale>0){
+  vectorReady={doc:hdDoc,page:hdPage,image:imageLayer,affine,scale:renderScale};
+ }
+}
+function vectorContextValid(s){
+ return !!s&&vectorAllowed()&&!vectorOtherTool()&&!cloudBusy&&s.ready===vectorReady&&
+  s.ready.doc===pdfJsDoc&&s.ready.page===hdPage&&s.ready.image===imageLayer&&s.ready.affine===affine&&s.ready.scale===renderScale&&
+  s.operation===currentCloudOperationId&&s.mine===$("mineArea").value&&s.user===currentAuthUser.id;
+}
+function vectorSyncLanguage(){
+ $("vectorDetectBtn").textContent=vectorText("🔎 Detectar polígono","🔎 Detect polygon");
+ $("vectorConfirmBtn").textContent=vectorText("✓ Registrar área","✓ Register area");
+ $("vectorCancelBtn").textContent=vectorText("✕ Cancelar","✕ Cancel");
+ vectorRefreshBar();
+}
+function vectorMsg(es,en){
+ if(!vectorSession)return;
+ vectorSession.message=[es,en];vectorRefreshBar();
+}
+function vectorRefreshBar(){
+ const s=vectorSession;
+ if(!s)return;
+ $("vectorMessage").textContent=vectorText(...(s.message||["",""]));
+ const a=s.selected;
+ const selectedStatus=$("areaStatus").selectedOptions?.[0]?.textContent||$("areaStatus").value;
+ const name=$("areaName").value.trim();
+ $("vectorDetails").textContent=a?vectorText(
+  "Rótulo sugerido: "+(a.label||"sin identificar")+" · Nombre: "+(name||"pendiente")+" · Estado elegido: "+selectedStatus,
+  "Suggested label: "+(a.label||"unidentified")+" · Name: "+(name||"pending")+" · Chosen status: "+selectedStatus):"";
+ $("vectorConfirmBtn").disabled=!a;
+}
+function vectorClearSelection(s){
+ if(!s)return;
+ if(s.preview){map.removeLayer(s.preview);s.preview=null;}
+ if(s.autoName&&$("areaName").value===s.autoName){$("areaName").value=s.previousName;checkNewAreaDuplicate();}
+ s.autoName="";s.selected=null;s.pick=null;vectorRefreshBar();
+}
+function vectorCancel(){
+ const s=vectorSession;
+ if(!s)return;
+ vectorClearSelection(s);
+ vectorSession=null;
+ $("vectorDrawBar").classList.add("hidden");
+ $("vectorDetectBtn").setAttribute("aria-pressed","false");
+}
+async function vectorBegin(){
+ if(!vectorAllowed())return;
+ if(vectorSession){vectorCancel();return;}
+ if(!vectorReady||!affine||vectorReady.doc!==pdfJsDoc||vectorReady.page!==hdPage||vectorReady.affine!==affine||cloudBusy)
+  return alert(vectorText("Abre primero un GeoPDF georreferenciado y espera a que termine de cargar.","Open a georeferenced PDF and wait until it finishes loading."));
+ if(vectorOtherTool())return alert(vectorText("Finaliza o cancela la herramienta activa antes de detectar un polígono.","Finish or cancel the active tool before detecting a polygon."));
+ const s={ready:vectorReady,user:currentAuthUser.id,operation:currentCloudOperationId,mine:$("mineArea").value,selected:null,preview:null,autoName:"",message:null,result:null};
+ vectorSession=s;
+ $("vectorDrawBar").classList.remove("hidden");
+ $("vectorDetectBtn").setAttribute("aria-pressed","true");
+ vectorMsg("Analizando las capas vectoriales del plano…","Reading the plan's vector layers…");
+ focusMobileMap();
+ try{
+  // No nuevas peticiones a Supabase o servicios externos. Caché solo del PDF abierto.
+  let result=vectorCache.get(s.ready.page);
+  if(!result){result=await vectorExtract(s.ready.doc,s.ready.page,pdfjsLib.OPS,()=>vectorSession===s&&vectorContextValid(s));vectorCache.set(s.ready.page,result);}
+  if(vectorSession!==s)return;
+  if(!vectorContextValid(s)){vectorCancel();return;}
+  s.result=result;
+  if(!result.candidates.length){
+   vectorMsg("No se encontraron contornos cerrados compatibles. Usa el dibujo manual.","No compatible closed outlines found. Use manual drawing.");return;
+  }
+  vectorMsg(result.candidates.length+" contornos reconocidos. Toca dentro de una voladura.",""+result.candidates.length+" outlines recognized. Tap inside a blast area.");
+ }catch(e){
+  if(vectorSession!==s)return;
+  if(!vectorContextValid(s)){vectorCancel();return;}
+  console.warn("Vector detection:",e);
+  vectorMsg("No se pudo analizar este PDF. El dibujo manual sigue disponible.","This PDF could not be analyzed. Manual drawing remains available.");
+ }
+}
+function vectorRegistered(candidate,pick){
+ if(candidate.label&&duplicateBlastAreaName(candidate.label))return true;
+ // Si el punto elegido está dentro de un área ya registrada, no duplicarla.
+ if(pick)for(const a of areas){
+  try{
+   const ring=a.geo.map(g=>{const p=geoToPixel(g.lat,g.lon);return [p.x/renderScale,p.y/renderScale];});
+   if(ring.length>=3&&vectorContains(ring,...pick)>=0)return true;
+  }catch{/* Las validaciones habituales siguen activas. */}
+ }
+ return false;
+}
+function vectorPick(latlng){
+ const s=vectorSession;
+ if(!vectorContextValid(s)){vectorCancel();return;}
+ if(!s.result||!s.result.candidates.length)return;
+ vectorClearSelection(s);
+ const p=leafletToCanvas(latlng),xy=[p.x/s.ready.scale,p.y/s.ready.scale];
+ const hits=s.result.candidates.map(a=>({a,hit:vectorContains(a.ring,...xy)})).filter(h=>h.hit>=0);
+ if(hits.length!==1||hits[0].hit!==1){
+  vectorMsg(hits.length?"Límite ambiguo. Acércate y toca dentro de un solo contorno.":"No hay un contorno reconocido en este punto. Toca dentro de otro.",
+   hits.length?"Ambiguous boundary. Zoom in and tap inside one outline.":"No recognized outline at this point. Tap inside another.");
+  return;
+ }
+ const candidate=hits[0].a;
+ if(vectorRegistered(candidate,xy)){
+  vectorMsg("Esta área ya parece registrada. Usa Áreas registradas para cambiar su estado.","This area appears registered. Use registered areas to change its status.");return;
+ }
+ s.selected=candidate;s.pick=xy;
+ s.previousName=$("areaName").value;
+ if(candidate.label&&!s.previousName.trim()){
+  $("areaName").value=candidate.label;s.autoName=candidate.label;checkNewAreaDuplicate();
+ }
+ // Amarillo neutro: es una propuesta, no un estado operativo.
+ s.preview=L.polygon(candidate.ring.map(p=>canvasToLeaflet(p[0]*s.ready.scale,p[1]*s.ready.scale)),
+  {color:"#facc15",fillColor:"#fde047",weight:3,dashArray:"7 5",fillOpacity:.16,interactive:false,bubblingMouseEvents:false}).addTo(map);
+ s.preview.bringToFront?.();
+ vectorMsg("Comprueba el contorno y el estado elegido antes de registrar.","Verify the outline and chosen status before registering.");
+}
+function vectorConfirm(){
+ const s=vectorSession;
+ if(!vectorContextValid(s)){vectorCancel();return;}
+ const a=s.selected;if(!a)return;
+ if(vectorRegistered(a,s.pick))return alert(vectorText("Esta área ya parece registrada.","This area appears registered."));
+ let name=$("areaName").value.trim();
+ if(!name){
+  const input=prompt(vectorText("Escribe el nombre verificado de la voladura:","Enter the verified blast area name:"));
+  if(input===null||!input.trim())return;
+  name=input.trim();$("areaName").value=name;checkNewAreaDuplicate();
+ }
+ if(checkNewAreaDuplicate())return warnDuplicateBlastArea();
+ if(newAreaSequenceNumber()===undefined)return;
+ const status=$("areaStatus").value,type=$("areaType").value,seq=$("newAreaSequence").value.trim();
+ if(!["drilled","loaded","fired"].includes(status))return;
+ const statusText=$("areaStatus").selectedOptions[0].textContent;
+ const mismatch=a.label&&normalizedBlastAreaName(a.label)!==normalizedBlastAreaName(name);
+ const question=vectorText(
+  "Confirma que el contorno y los datos corresponden al plano actual.\n\nÁrea: "+name+"\nEstado: "+statusText+"\nTipo: "+type+"\nSecuencia: "+(seq||"Sin secuencia")+(mismatch?"\nATENCIÓN: el rótulo sugerido es "+a.label+".":"")+"\n\nEl registro no se publicará automáticamente.",
+  "Confirm that the outline and data match the current plan.\n\nArea: "+name+"\nStatus: "+statusText+"\nType: "+type+"\nSequence: "+(seq||"None")+(mismatch?"\nWARNING: the suggested label is "+a.label+".":"")+"\n\nThe record will not be published automatically.");
+ if(!confirm(question)||!vectorContextValid(s))return;
+ const pts=a.ring.map(p=>({x:p[0]*s.ready.scale,y:p[1]*s.ready.scale}));
+ try{
+  // Comprobar que el motor geográfico existente admite todos los vértices.
+  for(const p of pts){
+   const g=pixelToGeo(p.x,p.y),back=geoToPixel(g.lat,g.lon);
+   if(![g.lat,g.lon,back.x,back.y].every(Number.isFinite)||Math.abs(g.lat)>90||Math.abs(g.lon)>180||
+    Math.hypot(back.x-p.x,back.y-p.y)>Math.max(1,s.ready.scale*.5))throw new Error("Invalid coordinate conversion");
+  }
+ }catch(e){
+  return alert(vectorText("No se pudo validar la conversión geográfica. Revisa el GeoPDF y utiliza el dibujo manual si corresponde.","Geographic conversion could not be validated. Check the GeoPDF and use manual drawing if appropriate."));
+ }
+ currentDrawPoints=pts;
+ try{finishArea();}finally{if(vectorSession===s)currentDrawPoints=[];}
+}
+$("vectorDetectBtn").addEventListener("click",vectorBegin);
+$("vectorCancelBtn").addEventListener("click",vectorCancel);
+$("vectorConfirmBtn").addEventListener("click",vectorConfirm);
+["areaName","areaStatus","areaType","newAreaSequence"].forEach(id=>$(id).addEventListener("input",vectorRefreshBar));
+$("mineArea").addEventListener("input",vectorCancel);
+
 $("startDrawBtn").addEventListener("click",()=>{
  if(!isAdmin())return alert(appLang==="en"?"Administrator access required.":"Esta acción requiere perfil Administrador.");
  if(!affine)return alert("Carga primero un GeoPDF compatible.");
@@ -3631,6 +3970,7 @@ $("localSketchFinishBtn").addEventListener("click",localSketchFinish);
 $("localSketchCancelBtn").addEventListener("click",()=>{localSketchStop();localSketchMessage("Dibujo cancelado.");});
 
 map.on("click",e=>{
+ if(vectorSession&&vectorOtherTool())vectorCancel();
  if(routeRecording&&routeDraft?.simulated){routeSimPoint(e.latlng);return;}
  // IMPORTANTE: los polígonos existentes dejan propagar el click al mapa.
  // Así una simulación GPS dentro del polígono se procesa antes de mostrar
@@ -3668,6 +4008,7 @@ map.on("click",e=>{
    addMeasurePointFromLeaflet(e.latlng);
    return;
  }
+ if(vectorSession){vectorPick(e.latlng);return;}
  if(!currentDraw)return;
  if(Date.now()<suppressDrawClickUntil)return;
  const pc=leafletToCanvas(e.latlng);
@@ -3751,6 +4092,7 @@ $("cancelDrawBtn").onclick=cancelDrawing;
 $("finishAreaBtn").onclick=finishArea;
 
 function cancelDrawing(){
+ vectorCancel();
  if(currentDraw){map.removeLayer(currentDraw);currentDraw=null}
  if(currentPreview){map.removeLayer(currentPreview);currentPreview=null}
  if(currentGuide){map.removeLayer(currentGuide);currentGuide=null}
@@ -3905,7 +4247,7 @@ function drawArea(a){
   // Si hay una herramienta activa, el polígono NO debe interceptar la acción.
   // El evento continúa hacia el mapa para que Simular ubicación, Medición
   // y Toma de puntos funcionen también dentro de un área cargada.
-  if(simulateMode||currentDraw||measureMode||pointCaptureMode)return;
+  if(simulateMode||currentDraw||measureMode||pointCaptureMode||vectorSession)return;
   showAreaInfo(a);
  });
  areaLayers.set(a.id,layer);
@@ -4065,6 +4407,7 @@ function editArea(a){
 
 function startVertexDelete(a){
  if(!isAdmin())return;
+ vectorCancel();
  stopVertexDelete();deletingVerticesFor=a.id;banner(`borrar puntos de ${a.name}`);
  const l=areaLayers.get(a.id);if(l)l.setStyle({weight:5});
  a.geo.forEach((g,i)=>{
@@ -4096,6 +4439,7 @@ $("startGpsBtn").onclick=startGps;
 $("stopGpsBtn").onclick=stopGps;
 $("locateNowBtn").onclick=locateNow;
 $("simulateBtn").onclick=()=>{
+ vectorCancel();
  if(!affine)return alert("Carga un plano.");
  simulateMode=true;
  // La simulación es una herramienta de prueba: permite volver a comprobar
@@ -4612,11 +4956,12 @@ async function loadPdfBytesForCloud(bytes,fileName){
  smartData=await readSmartData(rawPdfBytes);
  areas=[];
  savedMapPoints=[];
- await renderPdf();
+ await renderPdf(true);
 }
 
 async function loadOperationById(operation){
  if(!operation?.id)throw new Error("Operación inválida.");
+ vectorCancel();vectorReady=null;
  cloudState("<b>Cloud:</b> descargando operación…");
 
  const notes=cloudNotesObject(operation);
@@ -4677,6 +5022,7 @@ async function loadOperationById(operation){
   operation.status==="published"?"published":"draft"
  );
  banner("operación cargada desde Supabase");
+ vectorMarkReady();
 }
 
 
@@ -5253,7 +5599,7 @@ function routePaint(){
    const del=document.createElement("button");del.type="button";del.textContent="Eliminar zona";del.style.background="#b91c1c";del.onclick=()=>{if(!confirm("¿Eliminar esta zona? La ruta se conservará."))return;r.zones=r.zones.filter(v=>v!==z);map.closePopup();routeSave();routeRender();};panel.append(edit,del);L.DomEvent.disableClickPropagation(panel);m.bindPopup(panel,{closeButton:true});
    m.on("click",()=>{m.closeTooltip();m.setRadius(12);});m.on("popupclose",()=>m.setRadius(7));z._marker=m;routeLayers.push(m);
   }
-  if(!draft){const hit=L.polyline(coords,{weight:20,opacity:0,bubblingMouseEvents:false}).addTo(map);routeLayers.push(hit);hit.on("click",e=>{if(routeRecording||localSketchDraft||simulateMode||geofenceCaptureMode||pointCaptureMode||measureMode||currentDraw)return;let best=0,d=Infinity;coords.forEach((ll,i)=>{const v=map.latLngToContainerPoint(ll).distanceTo(map.latLngToContainerPoint(e.latlng));if(v<d){d=v;best=i;}});const name=prompt("Nombre de la vía o zona en este punto:");if(!name?.trim())return;r.zones=r.zones||[];r.zones.push({index:best,name:name.trim().slice(0,100)});r.zones.sort((a,b)=>a.index-b.index);routeSelected=r.id;routeSave();routeRender();});}
+  if(!draft){const hit=L.polyline(coords,{weight:20,opacity:0,bubblingMouseEvents:false}).addTo(map);routeLayers.push(hit);hit.on("click",e=>{if(vectorSession){vectorPick(e.latlng);return;}if(routeRecording||localSketchDraft||simulateMode||geofenceCaptureMode||pointCaptureMode||measureMode||currentDraw)return;let best=0,d=Infinity;coords.forEach((ll,i)=>{const v=map.latLngToContainerPoint(ll).distanceTo(map.latLngToContainerPoint(e.latlng));if(v<d){d=v;best=i;}});const name=prompt("Nombre de la vía o zona en este punto:");if(!name?.trim())return;r.zones=r.zones||[];r.zones.push({index:best,name:name.trim().slice(0,100)});r.zones.sort((a,b)=>a.index-b.index);routeSelected=r.id;routeSave();routeRender();});}
   for(const [idx,color] of (coords.length===1?[[0,"#16a34a"]]:[[0,"#16a34a"],[coords.length-1,"#dc2626"]]))routeLayers.push(L.circleMarker(coords[idx],{radius:7,color:"white",weight:2,fillColor:color,fillOpacity:1,interactive:false}).addTo(map));
   for(const z of (r.zones||[]))if(z._marker&&map.hasLayer(z._marker))z._marker.bringToFront();
  }
@@ -5291,6 +5637,7 @@ function routeSimPoint(latlng){
  routePaint();routeStatus(""+routeDraft.points.length+" puntos. Marca el siguiente punto o finaliza.");
 }
 $("routeSimStart").onclick=()=>{
+ vectorCancel();
  routeLoad();if(routeRecording)return;
  if(!affine)return alert("Abre primero un plano georreferenciado.");
  if(localSketchDraft||simulateMode||geofenceCaptureMode||pointCaptureMode||measureMode||currentDraw)return alert("Finaliza la otra herramienta activa antes de simular.");
