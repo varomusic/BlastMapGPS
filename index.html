@@ -382,6 +382,9 @@ td,th{border-bottom:1px solid #334155;padding:5px;text-align:left}
 }
 .admin-role-action{grid-column:1 / -1;background:#7e22ce!important}
 .admin-role-action.demote{background:#475569!important}
+.admin-user-actions .access-grant-action{grid-column:1 / -1;border-left:3px solid #ffcf00}
+.admin-user-actions .access-grant-action.granted{border-left-color:#4ade80}
+.admin-user-actions .delete-user-action{grid-column:1 / -1}
 #adminUsersMessage{
  margin-top:7px;padding:8px;border-radius:8px;background:#172033;
  border:1px solid #334155;font-size:10.5px;color:#cbd5e1;display:none
@@ -561,7 +564,8 @@ body.blast-role-user #cloudOperationSection > .section-body > .tajos-subsection:
 #ganttLocalCard>summary{display:flex;align-items:center;justify-content:space-between;list-style:none}#ganttLocalCard>summary::-webkit-details-marker{display:none}#ganttLocalCard>summary::after{content:"⌄";color:#93c5fd;font-size:19px}#ganttLocalCard[open]>summary::after{transform:rotate(180deg)}
 @media(max-width:900px){#mapTools{position:sticky;bottom:8px;margin:-85px 8px 0;max-width:calc(100% - 16px);width:max-content}#mapTools button{font-size:11px;padding:7px}}
 </style><style id="accessStatsStyle">
-#accessStatsSection{display:none}#accessStatsSection.admin-visible{display:block}
+#accessStatsSection:not([data-access-authorized="true"]),#accessStatsSection[hidden],#accessStatsSection.role-hidden{display:none!important}
+#accessStatsSection[data-access-authorized="true"]:not([hidden]):not(.role-hidden){display:block}
 #accessStatsSection .access-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:9px 0}
 #accessStatsSection .access-table{max-height:340px;overflow:auto;overflow-wrap:anywhere}
 #accessStatsSection th{position:sticky;top:0;background:#1e293b}
@@ -1078,7 +1082,7 @@ header>div:last-child{min-width:0}#clock{white-space:nowrap;font-size:12px}
  </div>
 
 <details class="card flat-coords-tool" id="ganttLocalCard"><summary>📊 GANTT</summary><div class="flat-coords-body"><button class="green" id="ganttOpen" type="button">📂 Cargar PDF GANTT</button><div id="ganttCatalog" class="cloud-operations-list"></div><div id="ganttCatalogMessage" class="small"></div></div></details>
- <div id="accessStatsSection" class="card sidebar-section is-collapsed" data-section="13"><button id="accessOpen" class="section-head" type="button" aria-haspopup="dialog"><span class="section-title-wrap"><span class="section-icon">📊</span><span class="section-title-box"><span class="section-title">6. Estadísticas de acceso</span></span></span><span class="section-chevron">↗</span></button></div>
+ <div id="accessStatsSection" class="card sidebar-section is-collapsed role-hidden" data-section="13" data-access-authorized="false" hidden inert><button id="accessOpen" class="section-head" type="button" aria-haspopup="dialog" disabled><span class="section-title-wrap"><span class="section-icon">📊</span><span class="section-title-box"><span class="section-title">6. Estadísticas de acceso</span></span></span><span class="section-chevron">↗</span></button></div>
  <div class="card app-footer" id="brandFooter">
   <div class="footer-brand">A product by Datappia</div>
   <div class="footer-copy">© 2026</div>
@@ -1090,7 +1094,7 @@ header>div:last-child{min-width:0}#clock{white-space:nowrap;font-size:12px}
  <label for="accessPeriod">Período (hora Colombia)</label><select id="accessPeriod"><option value="1">Hoy</option><option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option></select>
  <button id="accessRefresh" class="blue" type="button">↻ Actualizar estadísticas</button><div id="accessMessage" class="small" role="status"></div>
  <div class="access-filters"><div><label for="accessSearch">Buscar usuario</label><input id="accessSearch" type="search" placeholder="Nombre del usuario"></div><div><label for="accessFilter">Actividad</label><select id="accessFilter"><option value="all">Todos los usuarios</option><option value="active">Con ingresos</option><option value="inactive">Sin ingresos</option></select></div></div><div id="accessVisible" class="small" aria-live="polite"></div><div class="access-table"><table><thead><tr><th>Posición</th><th>Usuario</th><th>Ingresos ↓</th><th>Último acceso del período</th></tr></thead><tbody id="accessRows"></tbody></table></div>
- <div class="small">Ingresos contabilizados con intervalo mínimo de 5 minutos. No representa usuarios conectados en vivo.</div></div></dialog>
+ </div></dialog>
 
 <main>
  <div id="map"></div>
@@ -1158,6 +1162,9 @@ const SUPABASE_URL="https://ednqrzzphmhdqrbkctzw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_TdlGXkr0NNYEbtonwk_W1g_Y6rnQcqC";
 const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let currentAuthUser=null,currentProfile=null,currentAccessRole=null;
+let accessPermissionGranted=false,accessPermissionOwner=null,accessPermissionVersion=0;
+let accessPermissionSuspended=true,accessPermissionPending=null;
+let accessGrantIds=null;
 let currentCloudOperationId=null;
 let currentCloudOperationStatus=null;
 let currentCloudPdfPath=null;
@@ -1212,6 +1219,20 @@ async function loadAdminUsers(){
   return;
  }
  adminProfilesCache=data||[];
+ accessGrantIds=null;
+ if(isSuperAdmin()){
+  const who=currentAuthUser?.id;
+  try{
+   const {data:grants,error:grantError}=await supabase.rpc("blastmap_list_access_grants");
+   if(grantError)throw grantError;
+   if(currentAuthUser?.id!==who||!isSuperAdmin())return;
+   accessGrantIds=new Set(grants||[]);
+  }catch(e){
+   if(currentAuthUser?.id!==who||!isSuperAdmin())return;
+   adminUsersMsg(appLang==="en"?"Special permissions are unavailable. Check the Supabase update.":"Permisos especiales no disponibles. Verifica la actualización de Supabase.");
+   console.warn("Permisos de estadísticas:",e);
+  }
+ }
  renderAdminUsers();
 }
 
@@ -1286,13 +1307,24 @@ function renderAdminUsers(){
     actions.append(reactivate);
    }
 
-   if(isSuperAdmin()){
+   if(isSuperAdmin()&&p.access_role!=="superadmin"){
     const roleBtn=mkBtn(
      p.access_role==="admin"?(appLang==="en"?"↩ Convert to User":"↩ Convertir en Usuario"):(appLang==="en"?"👑 Convert to Administrator":"👑 Convertir en Administrador"),
      ()=>changeUserRole(p)
     );
     roleBtn.className="admin-role-action"+(p.access_role==="admin"?" demote":"");
     actions.append(roleBtn);
+    const granted=accessGrantIds?.has(p.id)===true;
+    const grantBtn=mkBtn(granted
+     ?(appLang==="en"?"Revoke statistics access":"Revocar estadísticas")
+     :(appLang==="en"?"Enable statistics access":"Habilitar estadísticas"),
+     ()=>changeAccessGrant(p,!granted,grantBtn));
+    grantBtn.className="access-grant-action"+(granted?" granted":"");
+    grantBtn.disabled=accessGrantIds===null;
+    actions.append(grantBtn);
+    const deleteBtn=mkBtn(appLang==="en"?"Delete user":"Eliminar usuario",()=>deleteAdminUser(p,deleteBtn));
+    deleteBtn.className="red delete-user-action";
+    actions.append(deleteBtn);
    }
   }
   root.appendChild(card);
@@ -1301,6 +1333,35 @@ function renderAdminUsers(){
 
 $("adminUserSearch").addEventListener("input",renderAdminUsers);
 
+async function changeAccessGrant(profile,enabled,button){
+ if(!isSuperAdmin()||profile.id===currentAuthUser?.id||profile.access_role==="superadmin"||accessGrantIds===null)return;
+ const name=profile.full_name||"este usuario";
+ if(!confirm(appLang==="en"?`${enabled?"Enable":"Revoke"} statistics access for ${name}?`:`¿${enabled?"Habilitar":"Revocar"} el acceso a estadísticas de ${name}?`))return;
+ button.disabled=true;
+ try{
+  const {error}=await supabase.rpc("blastmap_set_access_grant",{target_user_id:profile.id,enabled:enabled});
+  if(error)throw error;
+  await loadAdminUsers();
+  adminUsersMsg(appLang==="en"?"Permission updated.":(enabled?"Acceso a estadísticas habilitado.":"Acceso a estadísticas revocado."));
+ }catch(e){
+  adminUsersMsg((appLang==="en"?"Could not update permission: ":"No fue posible actualizar el permiso: ")+(e.message||e));
+ }finally{button.disabled=false;}
+}
+async function deleteAdminUser(profile,button){
+ if(!isSuperAdmin()||profile.id===currentAuthUser?.id||profile.access_role==="superadmin")return;
+ const name=profile.full_name||"este usuario";
+ if(!confirm(appLang==="en"?`Permanently delete ${name}? This cannot be undone. Operational records must be preserved.`:`¿Eliminar definitivamente a ${name}? Esta acción no se puede deshacer. Los registros operativos deben conservarse.`))return;
+ button.disabled=true;
+ adminUsersMsg(appLang==="en"?"Deleting account…":"Eliminando cuenta…");
+ try{
+  const {error}=await supabase.rpc("blastmap_delete_user",{target_user_id:profile.id});
+  if(error)throw error;
+  await loadAdminUsers();
+  adminUsersMsg(appLang==="en"?"User deleted successfully.":"Usuario eliminado correctamente.");
+ }catch(e){
+  adminUsersMsg((appLang==="en"?"Could not delete the user: ":"No fue posible eliminar al usuario: ")+(e.message||e));
+ }finally{button.disabled=false;}
+}
 async function changeUserRole(profile){
  if(!isSuperAdmin()||profile.id===currentAuthUser?.id||profile.access_role==="superadmin")return;
  const newRole=profile.access_role==="admin"?"user":"admin";
@@ -1347,6 +1408,9 @@ async function changeUserStatus(profile,newStatus){
 
 function isSuperAdmin(){return currentAccessRole==="superadmin"}
 function isAdmin(){return currentAccessRole==="admin"||currentAccessRole==="superadmin"}
+function canViewAccessStats(){
+ return !accessPermissionSuspended&&!!currentAuthUser&&currentProfile?.account_status==="active"&&accessPermissionOwner===currentAuthUser.id&&accessPermissionGranted===true;
+}
 function setAdminControlState(disabled){["pdfFile","pageNumber","renderScale","renderBtn","mineArea","shift","supervisor","validFrom","validTo","thCaution","thWarning","thCritical","areaName","areaStatus","areaType","newAreaSequence","startDrawBtn","exportSmartBtn"].forEach(id=>{const e=$(id);if(e){e.disabled=disabled;e.classList.toggle("admin-only-disabled",disabled)}})}
 
 function updateCloudHelpForRole(){ /* Ayuda descriptiva retirada de la interfaz. */ }
@@ -1358,7 +1422,8 @@ function updateVisibleSectionNumbers(){
  const labels={1:"Cargar plano",5:"Áreas registradas",8:"Registrar nueva área",9:"GPS/Coordenadas/Medición",10:"Tajos",11:"Administración de usuarios",13:"Estadísticas de acceso",3:"PDF inteligente",4:"Rangos de alerta",6:"Historial de alertas"};
  const en={1:"Load plan",5:"Registered areas",8:"Register new area",9:"GPS/Coordinates/Measurement",10:"Pits",11:"User administration",13:"Access statistics",3:"Smart PDF",4:"Alert ranges",6:"Alert history"};
  const names=appLang==="en"?en:labels;
- const order=isAdmin()?[1,10,12,9,11,13]:[10,12,9];
+ const order=isAdmin()?[1,10,12,9,11]:[10,12,9];
+ if(canViewAccessStats())order.push(13);
  const gantt=document.getElementById("ganttLocalCard");if(gantt)gantt.querySelector("summary").textContent=`📊 ${order.indexOf(12)+1}. GANTT`;
  document.querySelectorAll(".sidebar-section").forEach(section=>{
   const n=Number(section.dataset.section);
@@ -1460,6 +1525,7 @@ function configureSidebarForRole(){
   footer.classList.add("role-hidden");
   sectionByNumber(10)?.after(document.getElementById("ganttLocalCard"));
   sectionByNumber(11)?.after(sectionByNumber(13));
+  sectionByNumber(13)?.classList.toggle("role-hidden",!canViewAccessStats());
   updateVisibleSectionNumbers();
   return;
  }
@@ -1479,6 +1545,8 @@ function configureSidebarForRole(){
  document.querySelectorAll(".sidebar-section").forEach(s=>setSectionOpen(s,false));
  const cloud=sectionByNumber(10);
  cloud?.after(document.getElementById("ganttLocalCard"));
+ sectionByNumber(9)?.after(sectionByNumber(13));
+ sectionByNumber(13)?.classList.toggle("role-hidden",!canViewAccessStats());
  // Mantener todos los paneles cerrados al iniciar, también para usuarios.
  if(cloud)setSectionOpen(cloud,false);
  // Mostrar directamente la lista de planos al abrir «1. Planos».
@@ -1523,16 +1591,79 @@ function applyAccessRole(){
  $("readonlyNote").classList.remove("visible");
  setAdminControlState(!admin);
  $("adminUsersSection")?.classList.toggle("admin-visible",admin);
- $("accessStatsSection").classList.toggle("admin-visible",admin);
- if(!admin)clearAccessStats();
+ syncAccessStatsVisibility();
  $("cloudAdminControls")?.classList.toggle("visible",admin);
  configureSidebarForRole();
+ refreshAccessPermission();
  if(admin)loadAdminUsers();
  renderAreasList?.();
  updateSidebarSummaries?.();
 }
 
-/* Estadísticas independientes: solo apertura autenticada, sin Realtime. */
+/* El botón solo aparece después de una autorización positiva de Supabase.
+   Incluye al superadministrador: el servidor confirma su permiso inherente. */
+function setAccessStatsButtonVisible(allowed){
+ const section=$("accessStatsSection"),button=$("accessOpen");
+ section.dataset.accessAuthorized=allowed?"true":"false";
+ section.hidden=!allowed;
+ section.inert=!allowed;
+ section.classList.toggle("admin-visible",allowed);
+ section.classList.toggle("role-hidden",!allowed);
+ button.disabled=!allowed;
+}
+function syncAccessStatsVisibility(){
+ const allowed=canViewAccessStats();
+ if(allowed)setAccessStatsButtonVisible(true);
+ else clearAccessStats();
+ updateVisibleSectionNumbers();
+}
+function resetAccessPermission(){
+ ++accessPermissionVersion;
+ accessPermissionPending=null;
+ accessPermissionOwner=null;
+ accessPermissionGranted=false;
+ accessPermissionSuspended=true;
+ clearAccessStats();
+}
+async function refreshAccessPermission(){
+ const uid=currentAuthUser?.id;
+ if(accessPermissionSuspended||!uid||currentProfile?.account_status!=="active"){
+  ++accessPermissionVersion;
+  accessPermissionPending=null;
+  accessPermissionGranted=false;accessPermissionOwner=null;
+  syncAccessStatsVisibility();
+  return false;
+ }
+ // Unificar solicitudes simultáneas al volver a la app o abrir el panel.
+ if(accessPermissionPending?.uid===uid)return accessPermissionPending.promise;
+ const version=++accessPermissionVersion;
+ const pending={uid,promise:null};
+ accessPermissionPending=pending;
+ pending.promise=(async()=>{
+  let allowed=false;
+  try{
+   const {data,error}=await supabase.rpc("blastmap_can_view_access_stats");
+   if(error)throw error;
+   allowed=data===true;
+  }catch(e){console.warn("Permiso de estadísticas no disponible",e);}
+  finally{if(accessPermissionPending===pending)accessPermissionPending=null;}
+  if(version!==accessPermissionVersion||currentAuthUser?.id!==uid||accessPermissionSuspended)return false;
+  accessPermissionOwner=uid;accessPermissionGranted=allowed;
+  syncAccessStatsVisibility();
+  return canViewAccessStats();
+ })();
+ return pending.promise;
+}
+function refreshAccessPermissionIfVisible(){
+ if(!document.hidden&&!accessPermissionSuspended&&currentAuthUser&&currentProfile?.account_status==="active")refreshAccessPermission();
+}
+// No contabiliza ingresos. Solo verifica el permiso mientras la app está visible.
+setInterval(refreshAccessPermissionIfVisible,15000);
+document.addEventListener("visibilitychange",refreshAccessPermissionIfVisible);
+window.addEventListener("focus",refreshAccessPermissionIfVisible);
+
+/* Estadísticas independientes: solo apertura autenticada, sin Realtime.
+   El intervalo mínimo de 1 minuto se aplica en register_app_access (Supabase). */
 let accessRecordedUser=null, accessRecordPromise=null, accessQueryVersion=0, accessCachedRows=[];
 function registerAccessOnce(){
  const uid=currentAuthUser?.id;
@@ -1542,7 +1673,7 @@ function registerAccessOnce(){
 }
 function clearAccessStats(){
  ++accessQueryVersion;
- $("accessStatsSection").classList.remove("admin-visible");
+ setAccessStatsButtonVisible(false);
  if($("accessDialog").open)$("accessDialog").close();
  accessCachedRows=[];$("accessSearch").value="";$("accessFilter").value="all";$("accessVisible").textContent="";
  $("accessRows").replaceChildren();$("accessMessage").textContent="";
@@ -1554,17 +1685,19 @@ function accessDate(daysBack){
  const d=new Date(Date.UTC(+part("year"),+part("month")-1,+part("day")-daysBack));return d.toISOString().slice(0,10);
 }
 async function loadAccessStats(){
- if(!isAdmin()||currentProfile?.account_status!=="active"||!$("accessDialog").open)return;
+ if(!canViewAccessStats()||!$("accessDialog").open)return;
  const uid=currentAuthUser.id, version=++accessQueryVersion;
- const valid=()=>version===accessQueryVersion&&currentAuthUser?.id===uid&&isAdmin()&&currentProfile?.account_status==="active";
+ const valid=()=>version===accessQueryVersion&&currentAuthUser?.id===uid&&canViewAccessStats();
  const period=Number($("accessPeriod").value), start=accessDate(period-1), end=accessDate(0);
  $("accessMessage").textContent="Consultando estadísticas…";accessCachedRows=[];renderAccessRows();
  for(const id of ["accessRegistered","accessEnabled","accessUnique","accessTotal"])$(id).textContent="—";
  try{
  await accessRecordPromise;
- const profiles=[], totals=new Map();
- for(let i=0;;i+=500){const {data,error}=await supabase.from("profiles").select("id,full_name,account_status").order("id").range(i,i+499);if(error)throw error;if(!valid())return;profiles.push(...data);if(data.length<500)break;}
- for(let i=0;;i+=500){const {data,error}=await supabase.from("app_access_daily").select("user_id,access_date,access_count,last_access").gte("access_date",start).lte("access_date",end).order("user_id").order("access_date").range(i,i+499);if(error)throw error;if(!valid())return;for(const r of data){const a=totals.get(r.user_id)||{count:0,last:null};a.count+=Number(r.access_count);if(!a.last||Date.parse(r.last_access)>Date.parse(a.last))a.last=r.last_access;totals.set(r.user_id,a);}if(data.length<500)break;}
+ const {data,error}=await supabase.rpc("blastmap_read_access_stats",{start_date:start,end_date:end});
+ if(error)throw error;
+ if(!valid())return;
+ const profiles=data?.profiles||[],totals=new Map();
+ for(const r of data?.totals||[])totals.set(r.user_id,{count:Number(r.access_count),last:r.last_access});
  if(!valid())return;
  const fmt=n=>n.toLocaleString("es-CO");
  $("accessRegistered").textContent=fmt(profiles.length);$("accessEnabled").textContent=fmt(profiles.filter(p=>p.account_status==="active").length);$("accessUnique").textContent=fmt(totals.size);$("accessTotal").textContent=fmt([...totals.values()].reduce((n,a)=>n+a.count,0));
@@ -1573,7 +1706,14 @@ async function loadAccessStats(){
  rows.sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,"es"));
  accessCachedRows=rows;renderAccessRows();
  $("accessMessage").textContent=`${start} — ${end} · Datos desde la activación del registro.`;
- }catch(e){if(valid())$("accessMessage").textContent="No fue posible consultar estadísticas: "+(e.message||e);}
+ }catch(e){if(valid()){
+  $("accessMessage").textContent="No fue posible consultar estadísticas: "+(e.message||e);
+  if(e.code==="42501"){
+   ++accessPermissionVersion;accessPermissionPending=null;
+   accessPermissionOwner=null;accessPermissionGranted=false;
+   syncAccessStatsVisibility();refreshAccessPermission();
+  }
+ }}
 }
 function renderAccessRows(){
  const norm=v=>v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
@@ -1583,7 +1723,7 @@ function renderAccessRows(){
  for(const r of rows){const tr=document.createElement("tr");for(const value of [r.rank,r.name,r.count.toLocaleString("es-CO"),r.last?new Date(r.last).toLocaleString("es-CO",{timeZone:"America/Bogota"}):"Sin registro"]){const td=document.createElement("td");td.textContent=value;tr.appendChild(td);}fragment.appendChild(tr);}
  $("accessRows").replaceChildren(fragment);$("accessVisible").textContent=`${rows.length} de ${accessCachedRows.length} usuarios · Orden por ingresos descendente`;
 }
-$("accessOpen").addEventListener("click",()=>{if(!isAdmin()||currentProfile?.account_status!=="active")return;if(!$("accessDialog").open)$("accessDialog").showModal();loadAccessStats();});
+$("accessOpen").addEventListener("click",async()=>{if(!canViewAccessStats())return;if(!await refreshAccessPermission()||!canViewAccessStats())return;if(!$("accessDialog").open)$("accessDialog").showModal();loadAccessStats();});
 $("accessClose").addEventListener("click",()=>$("accessDialog").close());
 $("accessDialog").addEventListener("close",()=>{++accessQueryVersion;accessCachedRows=[];renderAccessRows();});
 $("accessSearch").addEventListener("input",renderAccessRows);
@@ -1591,7 +1731,7 @@ $("accessFilter").addEventListener("change",renderAccessRows);
 $("accessPeriod").addEventListener("change",loadAccessStats);
 $("accessRefresh").addEventListener("click",loadAccessStats);
 
-function openApp(){ registerAccessOnce(); geofenceLoad();localSketchOwner=null;loadLocalAnnotations(); $("authGate").classList.add("hidden");$("sessionBar").classList.add("visible");$("sessionName").textContent=currentProfile?.full_name||currentAuthUser?.email||"Usuario";const a=isAdmin(),s=isSuperAdmin();$("sessionRole").textContent=s?(appLang==="en"?"Super Administrator":"Superadministrador"):a?(appLang==="en"?"Administrator":"Administrador"):(appLang==="en"?"User":"Usuario");$("sessionRole").className=s?"superadmin":a?"":"user";applyAccessRole();
+function openApp(){ accessPermissionSuspended=false;registerAccessOnce(); geofenceLoad();localSketchOwner=null;loadLocalAnnotations(); $("authGate").classList.add("hidden");$("sessionBar").classList.add("visible");$("sessionName").textContent=currentProfile?.full_name||currentAuthUser?.email||"Usuario";const a=isAdmin(),s=isSuperAdmin();$("sessionRole").textContent=s?(appLang==="en"?"Super Administrator":"Superadministrador"):a?(appLang==="en"?"Administrator":"Administrador"):(appLang==="en"?"User":"Usuario");$("sessionRole").className=s?"superadmin":a?"":"user";applyAccessRole();
  setTimeout(()=>{
   map.invalidateSize();
   // Todos los perfiles activos consultan la misma lista de últimas publicaciones.
@@ -1605,14 +1745,14 @@ function openApp(){ registerAccessOnce(); geofenceLoad();localSketchOwner=null;l
   }
  },180)
 }
-async function resolveAuthState(){authMsg("");const {data:{user},error}=await supabase.auth.getUser();if(error||!user){currentAuthUser=currentProfile=currentAccessRole=null;$("sessionBar").classList.remove("visible");showAuthForms();return}currentAuthUser=user;try{currentProfile=await fetchOwnProfile(user.id)}catch(e){console.error(e);showAuthForms();authMsg("Tu sesión existe, pero no fue posible leer el perfil. Revisa las políticas RLS de profiles.","bad");return}currentAccessRole=currentProfile.access_role;if(currentProfile.account_status==="pending"){showAuthStatus("pending",user.email);return}if(currentProfile.account_status==="blocked"){showAuthStatus("blocked",user.email);return}if(currentProfile.account_status!=="active"){showAuthForms();authMsg("El estado de esta cuenta no permite el acceso.","bad");return}openApp()}
+async function resolveAuthState(){resetAccessPermission();authMsg("");const {data:{user},error}=await supabase.auth.getUser();if(error||!user){currentAuthUser=currentProfile=currentAccessRole=null;$("sessionBar").classList.remove("visible");showAuthForms();return}currentAuthUser=user;try{currentProfile=await fetchOwnProfile(user.id)}catch(e){console.error(e);showAuthForms();authMsg("Tu sesión existe, pero no fue posible leer el perfil. Revisa las políticas RLS de profiles.","bad");return}currentAccessRole=currentProfile.access_role;if(currentProfile.account_status==="pending"){showAuthStatus("pending",user.email);return}if(currentProfile.account_status==="blocked"){showAuthStatus("blocked",user.email);return}if(currentProfile.account_status!=="active"){showAuthForms();authMsg("El estado de esta cuenta no permite el acceso.","bad");return}openApp()}
 $("loginBtn").onclick=async()=>{const email=$("authEmail").value.trim(),password=$("authPassword").value;if(!email||!password)return authMsg("Escribe tu correo y contraseña.","warn");$("loginBtn").disabled=true;$("loginBtn").textContent="Ingresando…";try{const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;await resolveAuthState()}catch(e){authMsg(e?.message||"No fue posible iniciar sesión.","bad")}finally{$("loginBtn").disabled=false;$("loginBtn").textContent="Iniciar sesión"}};
 $("registerBtn").onclick=async()=>{const full_name=$("regFullName").value.trim(),job_title=$("regJobTitle").value.trim(),company=$("regCompany").value.trim(),email=$("regEmail").value.trim(),password=$("regPassword").value,password2=$("regPassword2").value;if(!full_name||!job_title||!email||!password||!password2)return authMsg("Completa nombre, cargo, correo y contraseña.","warn");if(!validPassword(password))return authMsg("La contraseña no cumple los requisitos de seguridad.","warn");if(password!==password2)return authMsg("Las contraseñas no coinciden.","warn");$("registerBtn").disabled=true;try{const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name,job_title,company}}});if(error)throw error;if(data.session){await resolveAuthState()}else{switchAuthTab("login");authMsg("Cuenta creada. Revisa tu correo para confirmar la dirección. Después podrás iniciar sesión; tu acceso quedará pendiente de autorización del Administrador.","ok")}}catch(e){authMsg(e?.message||"No fue posible crear la cuenta.","bad")}finally{$("registerBtn").disabled=false}};
 $("forgotPasswordBtn").onclick=async()=>{const email=($("authEmail").value||$("regEmail").value).trim();if(!email)return authMsg("Escribe primero tu correo electrónico.","warn");if(location.protocol!=="http:"&&location.protocol!=="https:")return authMsg("La recuperación de contraseña debe probarse desde la versión publicada por HTTPS, no abriendo el archivo local.","warn");const redirectTo=location.origin+location.pathname;try{const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo});if(error)throw error;authMsg("Si el correo está registrado, recibirás un enlace para crear una nueva contraseña.","ok")}catch(e){authMsg(e?.message||"No fue posible solicitar la recuperación.","bad")}};
 $("saveRecoveryPasswordBtn").onclick=async()=>{const p1=$("recoveryPassword").value,p2=$("recoveryPassword2").value;if(!validPassword(p1))return recoveryMsg("La contraseña no cumple los requisitos de seguridad.","warn");if(p1!==p2)return recoveryMsg("Las contraseñas no coinciden.","warn");$("saveRecoveryPasswordBtn").disabled=true;$("saveRecoveryPasswordBtn").textContent="Guardando…";try{const {error}=await supabase.auth.updateUser({password:p1});if(error)throw error;recoveryMsg("Contraseña actualizada correctamente.","ok");setTimeout(async()=>{await resolveAuthState()},900)}catch(e){recoveryMsg(e?.message||"No fue posible actualizar la contraseña.","bad")}finally{$("saveRecoveryPasswordBtn").disabled=false;$("saveRecoveryPasswordBtn").textContent="Guardar nueva contraseña"}};
-async function logoutCurrentSession(){try{await supabase.auth.signOut({scope:"local"})}finally{location.reload()}}
+async function logoutCurrentSession(){resetAccessPermission();try{await supabase.auth.signOut({scope:"local"})}finally{location.reload()}}
 $("logoutBtn").onclick=logoutCurrentSession;$("pendingLogoutBtn").onclick=logoutCurrentSession;$("blockedLogoutBtn").onclick=logoutCurrentSession;
-supabase.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){currentAuthUser=session?.user||null;showRecoveryPanel();return}if(event==="SIGNED_OUT"){clearAccessStats();accessRecordedUser=null;currentAuthUser=currentProfile=currentAccessRole=null;geofenceOwnerId=null;geofencePoints=[];routeOwner=null;routeItems=[];routeDraft=null;routeRecording=false;localSketchOwner=null;localSketchPlan=null;savedMapPoints=[];localSketches=[];localSketchStop();clearSavedPointMarkers();localSketchLayers.forEach(l=>map.removeLayer(l));localSketchLayers=[];geofenceStopCapture();geofenceRender();showAuthForms()}});
+supabase.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){resetAccessPermission();currentAuthUser=session?.user||null;showRecoveryPanel();return}if(event==="SIGNED_OUT"){resetAccessPermission();accessGrantIds=null;accessRecordedUser=null;currentAuthUser=currentProfile=currentAccessRole=null;geofenceOwnerId=null;geofencePoints=[];routeOwner=null;routeItems=[];routeDraft=null;routeRecording=false;localSketchOwner=null;localSketchPlan=null;savedMapPoints=[];localSketches=[];localSketchStop();clearSavedPointMarkers();localSketchLayers.forEach(l=>map.removeLayer(l));localSketchLayers=[];geofenceStopCapture();geofenceRender();showAuthForms()}});
 const recoveryCallback=location.hash.includes("type=recovery")||location.search.includes("type=recovery");setTimeout(()=>{if(!recoveryCallback)resolveAuthState()},250);
 
 
@@ -2353,6 +2493,7 @@ async function renderPdf(){
  if(imageLayer)map.removeLayer(imageLayer);
  imageLayer=L.imageOverlay(url,[[0,0],[canvasHeight,canvasWidth]]).addTo(map);
  imageLayer.bringToBack(); map.fitBounds([[0,0],[canvasHeight,canvasWidth]]);
+ updateSequenceMarkerScale(true);
  hdPage=p;hdDoc=pdfJsDoc;hdSchedule();
 
  // Al cambiar de plano se elimina completamente el contexto gráfico anterior.
@@ -3655,6 +3796,21 @@ function statusLabel(s){
 }
 // Secuencia de disparos: metadatos independientes del estado de cargue.
 const sequenceMarkerLayers=new Map();
+let sequenceOverviewZoom=null;
+function updateSequenceMarkerScale(reset=false){
+ if(!canvasWidth||!canvasHeight)return;
+ if(reset||sequenceOverviewZoom===null){
+  sequenceOverviewZoom=map.getBoundsZoom([[0,0],[canvasHeight,canvasWidth]]);
+ }
+ const zoom=map.getZoom();
+ const progress=Math.max(0,Math.min(1,(zoom-sequenceOverviewZoom)/2));
+ const style=map.getContainer().style;
+ style.setProperty("--blast-sequence-size",`${15+14*progress}px`);
+ style.setProperty("--blast-sequence-font",`${10+5*progress}px`);
+ style.setProperty("--blast-sequence-border",`${1+progress}px`);
+}
+map.on("zoom zoomend",()=>updateSequenceMarkerScale());
+map.on("resize",()=>updateSequenceMarkerScale(true));
 document.addEventListener("change",e=>{
  if(e.target?.id==="sequenceVisible"){refreshSequences();const b=$("sequenceMapBtn");b.textContent=e.target.checked?"Mostrar Secuencias":"Ocultar Secuencias";b.setAttribute("aria-pressed",String(e.target.checked));}
 });
@@ -3682,7 +3838,7 @@ function drawSequenceMarker(a){
   const p={x:corner.x+(centroid.x-corner.x)/Math.max(distance,1)*inset,
            y:corner.y+(centroid.y-corner.y)/Math.max(distance,1)*inset};
   const color=sequenceColor(a.sequenceEvent);
-  const html=`<div style="width:29px;height:29px;border-radius:50%;background:${color};border:2px solid white;box-shadow:0 1px 5px #0009;display:flex;align-items:center;justify-content:center;color:white;font-weight:900;font-size:15px">${a.sequenceEvent}</div>`;
+  const html=`<div style="width:29px;height:29px;display:grid;place-items:center"><div style="width:var(--blast-sequence-size,15px);height:var(--blast-sequence-size,15px);border-radius:50%;background:${color};border:var(--blast-sequence-border,1px) solid white;box-shadow:0 1px 5px #0009;display:flex;align-items:center;justify-content:center;color:white;font-weight:900;font-size:var(--blast-sequence-font,10px)">${a.sequenceEvent}</div></div>`;
   const marker=L.marker(canvasToLeaflet(p.x,p.y),{
    icon:L.divIcon({className:"",html,iconSize:[33,33],iconAnchor:[16,16]}),
    interactive:false,keyboard:false
