@@ -4145,8 +4145,21 @@ function updateSequenceMarkerScale(reset=false){
   sequenceOverviewZoom=map.getBoundsZoom([[0,0],[canvasHeight,canvasWidth]]);
  }
  const zoom=map.getZoom();
- const progress=Math.max(0,Math.min(1,(zoom-sequenceOverviewZoom)/2));
  const style=map.getContainer().style;
+ // En pantallas moviles, mantener la secuencia discreta incluso al centrar el GPS.
+ // Conservar la escala original en el escritorio.
+ if(matchMedia("(max-width:900px), (hover:none) and (pointer:coarse)").matches){
+  const startZoom=Math.max(1,sequenceOverviewZoom);
+  const overviewProgress=Math.max(0,Math.min(1,(zoom-sequenceOverviewZoom)/Math.max(1,startZoom-sequenceOverviewZoom)));
+  const detailProgress=Math.max(0,Math.min(1,(zoom-startZoom)/3));
+  style.setProperty("--blast-sequence-size",`${10+2*overviewProgress+14*detailProgress}px`);
+  style.setProperty("--blast-sequence-font",`${7.5+overviewProgress+6*detailProgress}px`);
+  style.setProperty("--blast-sequence-border",`${0.8+0.2*overviewProgress+0.6*detailProgress}px`);
+  style.setProperty("--blast-sequence-shadow","0 1px 2px #0007");
+  return;
+ }
+ style.removeProperty("--blast-sequence-shadow");
+ const progress=Math.max(0,Math.min(1,(zoom-sequenceOverviewZoom)/2));
  style.setProperty("--blast-sequence-size",`${15+14*progress}px`);
  style.setProperty("--blast-sequence-font",`${10+5*progress}px`);
  style.setProperty("--blast-sequence-border",`${1+progress}px`);
@@ -4180,7 +4193,7 @@ function drawSequenceMarker(a){
   const p={x:corner.x+(centroid.x-corner.x)/Math.max(distance,1)*inset,
            y:corner.y+(centroid.y-corner.y)/Math.max(distance,1)*inset};
   const color=sequenceColor(a.sequenceEvent);
-  const html=`<div style="width:29px;height:29px;display:grid;place-items:center"><div style="width:var(--blast-sequence-size,15px);height:var(--blast-sequence-size,15px);border-radius:50%;background:${color};border:var(--blast-sequence-border,1px) solid white;box-shadow:0 1px 5px #0009;display:flex;align-items:center;justify-content:center;color:white;font-weight:900;font-size:var(--blast-sequence-font,10px)">${a.sequenceEvent}</div></div>`;
+  const html=`<div style="width:29px;height:29px;display:grid;place-items:center"><div style="width:var(--blast-sequence-size,15px);height:var(--blast-sequence-size,15px);border-radius:50%;background:${color};border:var(--blast-sequence-border,1px) solid white;box-shadow:var(--blast-sequence-shadow,0 1px 5px #0009);display:flex;align-items:center;justify-content:center;color:white;font-weight:900;font-size:var(--blast-sequence-font,10px)">${a.sequenceEvent}</div></div>`;
   const marker=L.marker(canvasToLeaflet(p.x,p.y),{
    icon:L.divIcon({className:"",html,iconSize:[33,33],iconAnchor:[16,16]}),
    interactive:false,keyboard:false
